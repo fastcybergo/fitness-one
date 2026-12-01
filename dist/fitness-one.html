@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<meta name="mobile-web-app-capable" content="yes">
+<title>FITNESS ONE v0.2 — автономная сборка</title>
+<style>
+:root{
+  --bg:#0a0e13; --card:#141a22; --card2:#1a222d; --line:#243040;
+  --text:#e8eef5; --muted:#8b9bab; --dim:#5b6b7d;
+  --accent:#4ade80; --accent2:#22c55e; --blue:#38bdf8; --orange:#f59e0b;
+  --red:#f87171; --purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  background:#05070a radial-gradient(1200px 800px at 70% -10%,#10202e 0%,#05070a 60%);
+  color:var(--text); min-height:100vh; display:flex; justify-content:center;
+}
+#phone{
+  width:100%; max-width:430px; min-height:100dvh; background:var(--bg);
+  display:flex; flex-direction:column; position:relative;
+}
+@media(min-width:520px){
+  #phone{margin:24px 0; min-height:calc(100dvh - 48px); max-height:920px;
+    border-radius:36px; border:1px solid #1e2a38; overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.7), 0 0 0 10px #10151c, 0 0 0 11px #2a3846;}
+}
+.statusbar{display:flex;justify-content:space-between;padding:10px 22px 4px;
+  font-size:12px;color:var(--dim);letter-spacing:.4px}
+header{padding:6px 20px 14px}
+header .row{display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:22px;font-weight:800;letter-spacing:-.3px}
+header h1 span{color:var(--accent)}
+.badge{font-size:10px;font-weight:700;color:var(--orange);border:1px solid #4a3a1a;
+  background:#2a2010;padding:3px 8px;border-radius:20px}
+header .date{color:var(--muted);font-size:12.5px;margin-top:3px}
+main{flex:1;overflow-y:auto;padding:4px 16px 110px;scrollbar-width:thin}
+main::-webkit-scrollbar{width:4px} main::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+/* Bottom nav */
+nav{position:absolute;bottom:0;left:0;right:0;display:flex;
+  background:rgba(13,18,24,.92);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:50}
+nav button{flex:1;background:none;border:none;color:var(--dim);font-family:inherit;
+  font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 0 5px;border-radius:12px;cursor:pointer;transition:.15s}
+nav button .ic{font-size:19px;line-height:1}
+nav button.on{color:var(--accent);background:#12291c}
+nav button:hover{color:var(--text)}
+
+/* Generic */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:14px 15px;margin-bottom:12px}
+.card h3{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sub{color:var(--muted);font-size:12px;line-height:1.5;margin-top:5px}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-right:5px}
+.tag.green{background:#0e2a1a;color:var(--accent)} .tag.blue{background:#0d2334;color:var(--blue)}
+.tag.orange{background:#2a1f0c;color:var(--orange)} .tag.red{background:#2a120f;color:var(--red)}
+.tag.purple{background:#231a33;color:var(--purple)}
+.sec-title{font-size:12px;font-weight:800;color:var(--dim);text-transform:uppercase;
+  letter-spacing:1.2px;margin:16px 4px 9px}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{white-space:nowrap;background:var(--card);border:1px solid var(--line);
+  color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;padding:7px 13px;
+  border-radius:20px;cursor:pointer;transition:.15s}
+.subtabs button.on{background:#12291c;color:var(--accent);border-color:#2a5a3c}
+
+/* Dashboard */
+.hero{display:flex;gap:12px;margin-bottom:12px}
+.hero .big{flex:1.2;background:linear-gradient(135deg,#12301f,#0f1d16 70%);
+  border:1px solid #235c3a;border-radius:18px;padding:15px}
+.hero .big .lbl{font-size:11px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.hero .big .num{font-size:30px;font-weight:800;margin:3px 0}
+.hero .big .num small{font-size:14px;color:var(--muted);font-weight:600}
+.hero .big .togo{font-size:11.5px;color:var(--muted)}
+.bar{height:7px;background:#0b1a11;border-radius:6px;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#22c55e,#4ade80)}
+.hero .side{flex:1;display:flex;flex-direction:column;gap:12px}
+.hero .side .mini{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:11px 13px;display:flex;flex-direction:column;justify-content:center}
+.hero .side .mini .lbl{font-size:10px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.hero .side .mini .val{font-size:17px;font-weight:800;margin-top:2px}
+.hero .side .mini .val small{font-size:11px;color:var(--muted);font-weight:600}
+.macro{display:flex;gap:8px;margin-bottom:12px}
+.macro div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:10px 6px;text-align:center}
+.macro .v{font-size:14px;font-weight:800}
+.macro .k{font-size:9.5px;color:var(--dim);font-weight:700;text-transform:uppercase;margin-top:2px}
+.macro .b{color:var(--accent)} .macro .f{color:var(--orange)} .macro .c{color:var(--blue)}
+.water{display:flex;align-items:center;gap:10px}
+.water .glass{font-size:23px}
+.water .cnt{font-size:20px;font-weight:800;color:var(--blue)}
+.water .cnt small{font-size:11px;color:var(--muted);font-weight:600}
+.water button{margin-left:auto;background:#0d2334;border:1px solid #1d4560;color:var(--blue);
+  font-family:inherit;font-weight:700;font-size:12.5px;padding:7px 14px;border-radius:12px;cursor:pointer}
+.water button:active{transform:scale(.96)}
+.dots{display:flex;gap:4px;margin-top:9px}
+.dots i{flex:1;height:6px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--blue)}
+.dots i.over{background:#241f14}
+.dots i.on.over{background:#f59e0b}
+.wWarn{margin-top:8px;font-size:11px;color:#fbbf24;background:#2a1f0c;
+  border:1px solid #4a3a1a;border-radius:10px;padding:7px 10px;line-height:1.45}
+.wWarn.red{color:var(--red);background:#2a120f;border-color:#5a2320}
+.water .wBtns{margin-left:auto;display:flex;gap:6px}
+.water .wBtns button{margin-left:0;background:#0d2334;border:1px solid #1d4560;color:var(--blue);
+  font-family:inherit;font-weight:700;font-size:12.5px;padding:7px 10px;border-radius:12px;cursor:pointer}
+.water .wBtns button:active{transform:scale(.96)}
+.water .wBtns button.minus{background:#1d242d;border-color:#3a4a5c;color:var(--muted)}
+.dots-salt i{background:#20262e}
+.dots-salt i.on{background:#e2e8f0}
+.dots-salt i.on.hot{background:#f87171}
+.dots-salt i.danger{background:#2a1512}
+.saltlegend{font-size:10px;color:var(--dim);margin-top:8px;line-height:1.5}
+.saltlegend b{color:#e2e8f0}
+.water .saltBtn{margin-left:auto;background:#1d242d;border:1px solid #3a4a5c;color:#e2e8f0;
+  font-family:inherit;font-weight:700;font-size:12.5px;padding:7px 14px;border-radius:12px;cursor:pointer}
+.water .saltBtn:active{transform:scale(.96)}
+
+.tl{margin-top:2px}
+.tl .item{display:flex;gap:12px;align-items:flex-start;padding:9px 2px;position:relative}
+.tl .item .tm{font-size:11px;font-weight:800;color:var(--accent);width:44px;flex-shrink:0;padding-top:2px}
+.tl .item .bd{flex:1}
+.tl .item .tt{font-size:13.5px;font-weight:700}
+.tl .item .ds{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.tl .chk{width:22px;height:22px;flex-shrink:0;border-radius:8px;border:2px solid var(--line);
+  background:none;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;color:transparent}
+.tl .item.done .chk{background:#12291c;border-color:#2a5a3c;color:var(--accent)}
+.tl .item.done .tt,.tl .item.done .ds{opacity:.45;text-decoration:line-through}
+.tl .item.warn .tm{color:var(--orange)}
+
+.exrow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.exrow:last-child{border-bottom:none}
+.exrow .n{width:24px;height:24px;flex-shrink:0;border-radius:8px;background:#12291c;color:var(--accent);
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.exrow .en{font-size:13.5px;font-weight:700;flex:1}
+.exrow .em{font-size:11px;color:var(--muted);margin-top:2px}
+.exrow .sr{font-size:11px;font-weight:800;color:var(--blue);white-space:nowrap;padding-top:2px}
+.exrow .sr em{display:block;font-style:normal;color:var(--orange);font-weight:600;font-size:10px;margin-top:2px}
+
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  margin-bottom:9px;overflow:hidden}
+details.acc summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;
+  display:flex;align-items:center;gap:9px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .arr{margin-left:auto;color:var(--dim);transition:.2s}
+details.acc[open] summary .arr{transform:rotate(90deg)}
+details.acc .body{padding:0 14px 13px;font-size:12.5px;color:var(--muted);line-height:1.55}
+details.acc .body b{color:var(--text)}
+details.acc .body .rule{margin-top:8px;padding:8px 10px;background:#2a1f0c;border:1px solid #4a3a1a;
+  border-radius:10px;color:var(--orange);font-size:11.5px}
+details.acc .body .rule b{color:var(--orange)}
+
+table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
+table.tb th{color:var(--dim);text-transform:uppercase;font-size:9.5px;letter-spacing:.6px;
+  text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+table.tb td{padding:6px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
+table.tb td:first-child{color:var(--text);font-weight:700}
+table.tb tr:last-child td{border-bottom:none}
+.kcal{color:var(--orange);font-weight:800}
+
+.calc{display:flex;gap:8px;margin-top:10px}
+.calc input{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--text);
+  font-family:inherit;font-size:14px;padding:9px 11px;border-radius:10px;width:70px}
+.calc input:focus{outline:1px solid var(--accent2)}
+.calc button{background:#12291c;border:1px solid #2a5a3c;color:var(--accent);font-family:inherit;
+  font-weight:700;font-size:12.5px;padding:0 16px;border-radius:10px;cursor:pointer}
+.res{margin-top:10px;background:#0e1a12;border:1px solid #1f4a30;border-radius:12px;
+  padding:11px 13px;font-size:13px;display:none}
+.res b{color:var(--accent);font-size:17px}
+.res .pct{color:var(--blue);font-size:11.5px;margin-top:6px;line-height:1.6}
+
+.weekgrid{display:flex;gap:5px;margin-top:10px}
+.weekgrid div{flex:1;border-radius:10px;padding:8px 4px;text-align:center;font-size:9.5px;
+  font-weight:700;border:1px solid var(--line);color:var(--muted)}
+.weekgrid div span{display:block;font-size:11px;color:var(--text);margin-bottom:3px}
+.weekgrid .w1{background:#0d1f14;color:#6fcf97}
+.weekgrid .w23{background:#0d2334;color:#7dd3fc}
+.weekgrid .w45{background:#2a1f0c;color:#fbbf24}
+.weekgrid .w6{background:#2a120f;color:#fca5a5}
+.weekgrid .today{outline:2px solid var(--accent)}
+
+input.log{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
+  font-family:inherit;font-size:12.5px;padding:7px 9px;border-radius:8px;text-align:center}
+input.log:focus{outline:1px solid var(--accent2)}
+
+.note{background:#1a1208;border:1px solid #3d2f14;border-radius:12px;padding:10px 12px;
+  font-size:11.5px;color:#d4b06a;line-height:1.5;margin-top:10px}
+.empty{color:var(--dim);font-size:12px;text-align:center;padding:30px 0}
+.footer{color:var(--dim);font-size:10px;text-align:center;padding:4px 0 8px}
+.flag{display:inline-flex;align-items:center;font-size:10px;font-weight:700;
+  padding:3px 9px;border-radius:20px;margin-left:auto;white-space:nowrap;flex-shrink:0}
+.flag + .arr{margin-left:8px}
+.flag.green{background:#0e2a1a;color:#4ade80;border:1px solid #1f4a30}
+.flag.yellow{background:#2a1f0c;color:#fbbf24;border:1px solid #4a3a1a}
+.flag.red{background:#2a120f;color:#f87171;border:1px solid #5a2320}
+.flag.blue{background:#0d2334;color:#38bdf8;border:1px solid #1d4560}
+.banner{border-radius:16px;padding:14px 15px;margin-bottom:10px;display:flex;gap:11px;align-items:flex-start}
+.banner.green{background:linear-gradient(135deg,#0e2a1a,#0b1a12);border:1px solid #1f4a30}
+.banner.red{background:linear-gradient(135deg,#2a120f,#1a0d0b);border:1px solid #5a2320}
+.banner .big-ic{font-size:23px;line-height:1}
+.banner h4{font-size:14.5px;font-weight:800}
+.banner.red h4{color:var(--red)}
+.banner .sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.vlist{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.vitem{background:rgba(0,0,0,.28);border:1px solid #5a2320;border-radius:10px;
+  padding:8px 11px;font-size:11.5px;color:#e5b8b8;line-height:1.5}
+.vitem b{color:var(--red)}
+.vitem.y{border-color:#4a3a1a;color:#d4b06a}
+.vitem.y b{color:#fbbf24}
+.lnk{color:var(--blue);border-bottom:1px dotted var(--blue);cursor:pointer;font-weight:700}
+.lnk:hover{color:#7dd3fc;border-color:#7dd3fc}
+.flash{animation:flashbg 1.9s ease}
+@keyframes flashbg{0%{background:rgba(74,222,128,.32)}55%{background:rgba(74,222,128,.12)}100%{background:transparent}}
+.demoBtn{width:100%;background:var(--card);border:1px dashed #3a4a5c;color:var(--muted);
+  font-family:inherit;font-size:12px;font-weight:700;padding:10px;border-radius:14px;
+  margin-bottom:12px;cursor:pointer;transition:.15s}
+.demoBtn:hover{color:var(--text);border-color:var(--dim)}
+.modesw{display:flex;gap:6px;margin-top:10px}
+.modesw button{flex:1;font-family:inherit;font-size:12px;font-weight:700;padding:8px 0;
+  border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);
+  cursor:pointer;transition:.15s}
+.modesw button.on{background:#12291c;color:var(--accent);border-color:#2a5a3c}
+.modesw button.cut.on{background:#2a1a0c;color:#fbbf24;border-color:#5a4620}
+
+/* WHOOP v0.2 Rings, Health Monitor, Calorie Formula & Journal */
+.w-rings{display:flex;justify-content:space-around;align-items:center;background:linear-gradient(180deg,#121820,#0d1218);
+  border:1px solid var(--line);border-radius:18px;padding:14px 8px 12px;margin-bottom:12px}
+.w-ring{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
+.w-ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+.w-ring .r-bg{fill:none;stroke:#1e2936;stroke-width:6.5}
+.w-ring .r-fg{fill:none;stroke-width:6.5;stroke-linecap:round;transition:stroke-dashoffset .35s ease}
+.w-ring .r-box{position:relative;width:76px;height:76px;display:flex;align-items:center;justify-content:center}
+.w-ring .r-val{position:absolute;font-size:16px;font-weight:800;letter-spacing:-.4px}
+.w-ring .r-lbl{font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.9px}
+
+.kcal-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 15px;margin-bottom:12px}
+.kcal-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:.8px}
+.kcal-eq{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 8px;text-align:center}
+.kcal-eq .k-col{flex:1}
+.kcal-eq .k-num{font-size:20px;font-weight:800}
+.kcal-eq .k-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.kcal-eq .k-op{font-size:16px;color:var(--dim);font-weight:700;padding:0 4px}
+.m-rings{display:flex;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.m-ring{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.m-ring .mv{font-size:13px;font-weight:800}
+.m-ring .mk{font-size:9.5px;color:var(--muted);margin-top:2px}
+.m-ring .mbar{height:4px;background:#0d1218;border-radius:4px;margin-top:5px;overflow:hidden}
+.m-ring .mbar i{display:block;height:100%;border-radius:4px}
+
+.mon-grid{display:flex;gap:10px;margin-bottom:12px}
+.mon-tile{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px}
+.mon-tile .mt-hd{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;display:flex;justify-content:space-between}
+.mon-tile .mt-st{font-size:12.5px;font-weight:800;margin-top:6px;display:flex;align-items:center;gap:6px}
+.mon-tile .mt-sub{font-size:10.5px;color:var(--dim);margin-top:2px}
+
+.j-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-bottom:12px}
+.j-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.j-row:last-child{border-bottom:none;padding-bottom:2px}
+.j-row .j-tt{font-size:12.5px;font-weight:700}
+.j-row .j-ds{font-size:10.5px;color:var(--muted);margin-top:1px}
+.j-btns{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.j-btn{width:30px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card2);
+  color:var(--muted);font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.j-btn.ok{background:#12291c;border-color:#2a5a3c;color:var(--accent)}
+.j-btn.no{background:#2a120f;border-color:#5a2320;color:var(--red)}
+.j-cnt{min-width:26px;text-align:center;font-size:13px;font-weight:800;padding:3px 6px;border-radius:7px;background:#0d1218}
+.ctx-hint{font-size:10.5px;margin-top:4px;font-weight:600}
+.ctx-hint.g{color:var(--accent)} .ctx-hint.y{color:#fbbf24}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div class="statusbar"><span>9:41</span><span>📶 🔋</span></div>
+  <header>
+    <div class="row">
+      <h1>FITNESS<span>ONE</span></h1>
+      <span class="badge">МАКЕТ v0.2 · WHOOP UI</span>
+    </div>
+    <div id="modeSw" class="modesw"></div>
+    <div class="date" id="hdDate"></div>
+  </header>
+  <main id="screen"></main>
+  <nav id="nav"></nav>
+</div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ — структурированы из 10 PDF-документов проекта
+   ============================================================ */
+const DATA = {
+profile:{
+  current:82.5, target:88, start:77,
+  kcal:[3050,3250], protein:[175,195], fat:[65,90],
+  water:[3.2,3.7], sleep:{bed:'00:00',wake:'09:30',warm:'23:15'},
+  cardio:'Вс — быстрая ходьба 35–40 мин, пульс 120–135 (защита mTOR)'
+},
+modes:{
+ mass:{target:88,kcal:[3050,3250],protein:[175,195],fat:[65,90],carb:'310–400',
+  water:[3.2,3.7],waterMax:4.5,salt:[5,6],
+  lbl:'Набор массы',note:'Профицит +300–500 ккал: бургер после зала, пахта + творожная масса на ночь — план V5.3.'},
+ cut:{target:75,kcal:[2400,2600],protein:[185,205],fat:[65,75],carb:'220–280',
+  water:[3.4,4.0],waterMax:4.5,salt:[4,6],
+  lbl:'Похудение',note:'Дефицит −400–500 ккал при белке 185–205 г: углеводы урезаны вдвое, булочка у бургера убрана, углеводная граница сдвинута на 16:30. Жиры не ниже 65 г (метаболический минимум из анализа). Вода до 4 л для вывода задержанной жидкости, соль 4–6 г, кардио-ходьба допустима 3–4 р/нед (пульс 120–135).'}
+},
+/* ---------- ПИТАНИЕ (Bodybuilding_Plan V5.3) ---------- */
+meals:[
+ {t:'09:30',icon:'🌅',tt:'Ритуал пробуждения',ds:'{{L-Лизин 1000 мг|supp::}} натощак за 20 мин до еды, запить 300–400 мл воды',warn:0},
+ {t:'09:50',icon:'🍳',tt:'Завтрак — углеводная база',
+  base:'Обязательная база всех вариантов: 5–6 грецких орехов (~30 г) + 20–25 г несолёных семечек подсолнуха под {{витамины D3+K2|supp::}}',
+  variants:[
+   ['А — Яичный','Овсянка/гречневые хлопья 100 г сухих + 3 цельных яйца + 1 крупный банан'],
+   ['Б — Ленивая овсянка на пахте','150 г творожной массы без сахара (или творога 5%) + 50–60 г хлопьев долгой варки, залитых с вечера 200 мл пахты + 1 банан'],
+   ['В — Сладкий сбалансированный','Творожная масса С САХАРОМ (строго 150 г) + 60 г сухих хлопьев. БЕЗ банана и БЕЗ яиц'],
+   ['Г — Силовой (дни тренировок)','«Аэро-Фриттата»: 110 г постного говяжьего фарша + 2 яйца (аэрогриль 180°C, 12–15 мин) + 70–80 г овсяных/гречневых хлопьев'],
+   ['Д — Бутербродный','Белая булочка ~80 г + 60 г нежирного паштета + 5–10 г сливочного масла + 2 варёных яйца + сельдерей/паприка (с маслом: орехи 2–3 шт., семечки 15–20 г)']
+  ],
+  rule:'Чай/кофе — строго на 11:30 (1.5 ч после завтрака), танины не должны блокировать железо. Киви есть только вприкуску.'},
+ {t:'13:15',icon:'🥤',tt:'Предтренировочный приём','variants':[
+   ['Основной','Протеин WHEY 1.5–1.7 ложки на воде (~32–35 г белка) + 1 крупный банан'],
+   ['Гейнер','1 порция гейнера на воде (~30–35 г белка, 70–85 г углеводов, до 2–3 г жиров)'],
+   ['Твёрдый А — Экспресс','Банка тунца в с/с (рассол слить) + 1.5 пачки рисовых/гречневых хлебцев (или 2 пауча пюре + банан)'],
+   ['Твёрдый Б','2 паровые котлеты курицы/индейки (~130 г) + 230–270 г картофеля без кожуры или белого риса'],
+   ['Твёрдый В — 1 раз в неделю','100–120 г {{готовых мидий|cook::anc-cook-mussels}} (аэрогриль, БЕЗ масла) + 220–250 г белого риса']
+  ],
+  rule:'Жиры и грубая клетчатка исключены — тяжесть в желудке на тренировке недопустима.',warn:1},
+ {t:'16:30',icon:'🍔',tt:'«Анаболический бургер» после зала',
+  base:'Котлета 115–120 г (аэрогриль БЕЗ масла, жир слить) или постная свиная вырезка. Отдых: {{160–180 г говяжьего сердца|cook::anc-lazy3}} + 90–100 г макарон Durum. Булочка — строго белая ~80–90 г. Горчица + куркума + чёрный перец + томатная пассата без сахара + свежие овощи. Сыр и майонез ЗАПРЕЩЕНЫ.',
+  rule:'С молочкой не сочетать! Чай/кофе только через 1.5 часа (до 18:00–18:30) — танины блокируют железо и цинк. Сюда же: {{Креатин 5–6 г|supp::}}.',warn:1},
+ {t:'19:00',icon:'🍗',tt:'Перекус — жёсткая граница углеводов',
+  base:'Белок 35–38 г: куриное филе 160–170 г / банка тунца или кальмара / тилапия 110–130 г / мидии или сердце (1 р/нед). Гарнир на выбор (НЕ смешивать): картофель по-деревенски 250–280 г / макароны Durum 90–100 г сухих / красная чечевица 90 г / киноа или бурый рис 1 стакан. Свежие овощи.',
+  rule:'19:00 — ПОСЛЕДНЯЯ точка плотных углеводов. Позже нельзя: скачок инсулина заблокирует ночной гормон роста.',warn:1},
+ {t:'21:30',icon:'🐟',tt:'Ужин','variants':[
+   ['А','Морской окунь в аэрогриле (180°C, 15–20 мин, ~160 г)'],
+   ['Б','Тунец в с/с 120–140 г'],
+   ['В','Плотный тофу 140 г'],
+   ['Г','Мидии 150–160 г ({{в рамках недельной порции|cook::anc-cook-mussels}})']
+  ],
+  base:' + 150 г брокколи (2–3 мин бланш) + 1 ст. л. оливкового масла + суперфуды: {{тыквенные семечки 15–20 г + фисташки 30–35 г|supp::}}.',
+  rule:'Острые соусы исключить. Основной объём воды завершить до 21:00.',warn:0},
+ {t:'22:30',icon:'🥛',tt:'Перед сном','variants':[
+   ['А — Основной (22:30)','250–300 мл сквашенной пахты (0.2–1%) + 150 г творожной массы БЕЗ сахара (или творога 5%) + щепотка корицы — сглаживает инсулиновый отклик молочного белка. Увеличение пахты до полного стакана даёт +6 г казеина без лишних жиров.'],
+   ['Б — Казеин (в дороге, нет творога)','250–300 мл пахты (до 1%) + 1.2 ложки мицеллярного казеина, взбить в шейкере.'],
+   ['В — Временный','2 варёных яйца (НЕ жарить) + 200–250 мл пахты 0.2% или кефира 1%']
+  ],
+  rule:'Ряженку (2.5–4%) перед сном не использовать.',warn:0},
+ {t:'23:45',icon:'🌙',tt:'Ритуал сна',ds:'{{Глицинат магния 300–400 мг|supp::}} за 15 мин до выключения света, через 45+ мин после молочки. Отбой в 00:00.',warn:0}
+],
+/* ---------- ПЛАН ПОХУДЕНИЯ (по логике V5.3, дефицит 2400–2600) ----------
+   Скелет дня сохранён, правки по принципам самих руководств:
+   белок не режем (185–205 г), жиры не ниже метаболического минимума 65 г,
+   углеводы урезаны вдвое и заканчиваются в 16:30, вода повышена, соль строже. */
+cutMeals:[
+ {t:'09:30',icon:'🌅',tt:'Ритуал пробуждения',ds:'{{L-Лизин 1000 мг|supp::}} натощак за 20 мин до еды, запить 400 мл воды — в срезе утренний объём увеличен для вывода задержанной жидкости.',warn:0},
+ {t:'09:50',icon:'🍳',tt:'Завтрак — белковый, углеводы урезаны вдвое',
+  base:'База: 3–4 грецких ореха (~20 г) + 15 г несолёных семечек под {{витамины D3+K2|supp::}} — жиры не опускаем ниже метаболического минимума (65 г/сут по анализу жиров).',
+  variants:[
+   ['А — Яичный','3 цельных яйца + 50 г овсяных/гречневых хлопьев (сухих) + 100 г творога 5%. БЕЗ банана — углеводы вдвое против масс-режима.'],
+   ['Б — Ленивая овсянка на пахте','150 г творожной массы без сахара + 30 г хлопьев долгой варки на пахте 0.2% + щепотка корицы.'],
+   ['В — Силовой (дни тренировок)','«Аэро-Фриттата»: 110 г постного фарша + 2 яйца (аэрогриль, БЕЗ масла) + 40 г хлопьев.'],
+   ['Г — Бутербродный','Половина белой булочки (~40 г) + 60 г нежирного паштета + 2 варёных яйца + сельдерей/паприка.']
+  ],
+  rule:'Чай/кофе — строго на 11:30 (перерыв 1.5 часа: танины блокируют железо). Киви — только вприкуску.'},
+ {t:'13:15',icon:'🥤',tt:'Предтрен — облегчённый',
+  base:'Быстрый белок без жиров и грубой клетчатки, углеводы половинные: энергия для зала без профицита.',
+  variants:[
+   ['Основной','WHEY 1–1.2 ложки на воде (~25 г белка) + ½ банана (~15 г углеводов).'],
+   ['Твёрдый','Банка тунца в с/с (рассол слить) + 2–3 рисовых хлебца.'],
+   ['День отдыха','Приём пропустить: вместо него 300 мл пахты 0.2% или 150 г творога 5%.']
+  ],
+  rule:'В дни отдыха приём заменяется лёгким белковым перекусом — дефицит важнее.'},
+ {t:'16:30',icon:'🍔',tt:'После зала — «бургер без булочки»',
+  base:'Котлета 115–120 г (аэрогриль БЕЗ масла, жир слить) или постная свиная вырезка + горчица, куркума, чёрный перец, томатная пассата + много свежих овощей (сельдерей, паприка, салат, лук). Булочка и макароны исключены — гликоген закрывается остатком дневных углеводов. {{Креатин 5–6 г|supp::}} сохраняется: защита мышц в дефиците.',
+  rule:'С молочкой не сочетать, чай/кофе через 1.5 часа. День отдыха: {{160–180 г говяжьего сердца|cook::anc-lazy3}} + овощи, без макарон.',warn:1},
+ {t:'19:00',icon:'🥗',tt:'Перекус — белок + овощи, углеводов НЕТ',
+  base:'Белок 35–38 г: куриное филе 160–170 г / банка тунца или кальмара / тилапия 110–130 г / {{говяжье сердце|cook::anc-lazy3}} (1 р/нед). Гарнир заменён свежими овощами: паприка, огурец, сельдерей, квашеная капуста с луком и тимьяном.',
+  rule:'16:30 — последняя точка плотных углеводов (граница сдвинута с 19:00 масс-режима). Белок сохранён полностью: в дефиците он защищает мышцы.',warn:1},
+ {t:'21:30',icon:'🐟',tt:'Ужин — без изменений, и так безуглеводный',
+  variants:[
+   ['А','Морской окунь в аэрогриле (~160 г, 180°C, 15–20 мин).'],
+   ['Б','Тунец в с/с 120–140 г.'],
+   ['В','Плотный тофу 140 г.'],
+   ['Г','Мидии 150–160 г ({{в рамках недельной порции|cook::anc-cook-mussels}}).']
+  ],
+  base:' + 150 г брокколи (бланш 2–3 мин) + 1 ст. л. оливкового масла. Суперфуды урезаны вдвое: тыквенные семечки 8–10 г + фисташки 15 г (жиры под контролем).',
+  rule:'Острые соусы исключить. Воду завершить до 21:00 — верхняя планка в срезе 4 л.'},
+ {t:'22:30',icon:'🥛',tt:'Перед сном — пахта + творожная масса',
+  variants:[
+   ['А — Основной (22:30)','250–300 мл пахты 0.2–1% + 150 г творожной массы БЕЗ сахара + щепотка корицы (сглаживает инсулиновый отклик). Казеин не нужен — порция медленного белка уже в твороге.'],
+   ['Б — Казеин (резерв, в дороге)','250–300 мл пахты 0.2% + 1 ложка мицеллярного казеина.'],
+   ['В — Временный','2 варёных яйца (НЕ жарить) + 200 мл пахты 0.2%.']
+  ],
+  rule:'Ряженку 2.5–4% не использовать — лишние жиры.',warn:0},
+ {t:'23:45',icon:'🌙',tt:'Ритуал сна',ds:'{{Глицинат магния 300–400 мг|supp::}} за 15 мин до выключения света, через 45+ мин после молочки. Сон 00:00–09:30: в дефиците недосып поднимает кортизол и съедает мышцы.',warn:0}
+],
+lazyDinners:[
+ ['Тунец + Паприка','Банка тунца с/с (130–140 г) + свежий перец соломкой + 1 ст. л. оливкового масла + сушёный чеснок',290,32,15,7],
+ ['Мидии из холодильника','150–160 г запечённых мидий (прогреть 1.5–2 мин при 160°C) + огурец/айсберг + масло + лимон',310,29,18,5],
+ ['Говяжье сердце из банки','170 г консервированного сердца (жир слить, прогреть) + сельдерей + 1 ч. л. масла',300,29,17,4],
+ ['Кальмар + Зелень','Банка кальмара 140 г + пекинская капуста/шпинат + масло + куркума и перец',285,30,15,5],
+ ['Тофу + Брокколи','140 г тофу + 150 г брокколи из морозилки (5 мин при 180°C) + 1 ст. л. масла',320,24,21,8]
+],
+protocols:[
+ {tt:'Протокол компенсации углеводов (правило 48 часов)',ds:[
+  'Если вечером после 19:00 съедены быстрые углеводы — выравниваем калораж за 48 часов без голодовки.',
+  '1️⃣ Завтрак, предтрен и бургер 16:30 — НЕ трогать (иначе обвал энергии и восстановления).',
+  '2️⃣ Главная точка — {{приём в 19:00|food:meals:meal-4}}: убрать гарнир или сократить вдвое (до 40–45 г сухой крупы), заменить овощами. Белок 160–180 г оставить полностью!',
+  '3️⃣ Ужин 21:30 — строго безуглеводный. С утра 400 мл воды с L-Лизином, верхняя планка воды 3.5–3.7 л.',
+  '⚠️ НЕ чаще 1 раза в неделю: регулярные быстрые углеводы на ночь блокируют гормон роста, ломают глубокий сон и отправляют глюкозу в жир.']},
+ {tt:'Протокол сауны (восстановление)',ds:[
+  '2–3 раза в неделю. Заходить через 15–20 минут после зала — когда пульс уже упал.',
+  'Сухая финская сауна строго 10–20 минут, выпить от 500 мл воды за сеанс.',
+  'Охлаждение — только прохладный/летний душ: ледяной бассейн блокирует мышечный рост.']},
+ {tt:'Протокол воскресного кардио',ds:[
+  'Единственное кардио недели — в воскресенье: 35–40 минут быстрой ходьбы, пульс 120–135.',
+  'Такой режим защищает mTOR и не мешает набору массы.']},
+ {tt:'Протокол сна и вечернего экрана',ds:[
+  '23:15 — экран в тёплый спектр (ночной режим).',
+  '00:00 — отбой, подъём в окно 09:00–10:00. Целевая длительность сна — ~9.5 часов.',
+  '23:45 — глицинат магния за 15 минут до выключения света, через 45+ минут после молочки.']},
+ {tt:'Протокол вечерней воды (жажда после 21:00)',ds:[
+  'Правило «до 21:00» — не запрет, а защита глубокого сна: вставать в туалет в первые часы сна нельзя, отбой 00:00, магний в 23:45. Почки перерабатывают ~800 мл/час — глотки не страшны, страшны стаканы залпом.',
+  '1️⃣ Фронт-лоадинг: 400 мл утром с {{L-Лизином|supp::}}, 50% нормы — до 15:00, 80% — к 19:00. К 21:00 норма закрыта сама, вечером пить почти не хочется.',
+  '2️⃣ После 21:00 — 2–3 глотка (~50–100 мл), не стаканы: жажду утоляют, ночью не будят.',
+  '3️⃣ Вечер и так не «сухой»: приём 22:30 (пахта + творожная масса) — это 250–300 мл жидкости прямо по плану.',
+  '4️⃣ Тёплое вместо холодного: тёплая вода или ромашка/мята БЕЗ кофеина, 150–200 мл — снимает желание пить залпом.',
+  '5️⃣ Почисть зубы сразу после ужина 21:30 — ритуал «на сегодня всё» сбивает привычку тянуться к стакану.',
+  '6️⃣ Проверь соль: систематическая жажда после 21:00 — почти всегда пересол за ужином. При солёных консервах — сельдерей или паприка (калий), гарнир не досаливать.',
+  '7️⃣ Сухой воздух в спальне усиливает жажду — проветрить комнату перед сном.']}
+],
+cooking:[
+ {tt:'Кольца кальмара в аэрогриле',id:'anc-cook-rings',fl:'yellow',flt:'🟡 майонез — вне плана V5.3',ds:[
+  '1️⃣ Разогрей аэрогриль до 190°C.',
+  '2️⃣ Выложи кольца одним слоем.',
+  '3️⃣ Слегка сбрызни маслом.',
+  '4️⃣ Готовь 8–10 минут при 190°C.',
+  '5️⃣ На середине приготовления переверни.',
+  '🥣 Соус: майонез + лимонный сок + чеснок.']},
+ {tt:'Рецепт мидий',id:'anc-cook-mussels',fl:'green',flt:'🟢 по протоколу',ds:[
+  'Подготовка (3 мин): разморозка в холодильнике/холодной воде (НЕ в кипятке и СВЧ), промыть холодной водой 15–20 сек, удалить биссус, обсушить.',
+  'Специи на 500 г: 1.5–2 ст. л. масла, 1 ч. л. гранулированного чеснока, 1 ч. л. тимьяна/орегано, 0.5 ч. л. куркумы + 0.5 ч. л. перца, щепотка соли. Лимон — после готовки.',
+  'Аэрогриль без решётки: 180°C ровно 6–7 минут, перемешать через 3.5 мин. {{Перед залом (приём 13:15)|food:meals:meal-2}} брать только мясо без масла.',
+  'Хранение: +2…+4°C не более 24–48 ч, НЕ замораживать повторно. Разогрев: 1.5–2 мин при 150–160°C.']}
+],
+rules:[
+ ['🌿 Танины (чай, кофе)','Блокируют железо и цинк из мяса и мидий. Перерыв между белковым приёмом и чаем — строго 1.5 часа. Запивать еду только водой.'],
+ ['🌰 Фитиновая кислота (отруби, цельнозерновой хлеб)','Связывает цинк и магний. К бургеру — строго белая булочка. Масла с ложки напрямую не пить.'],
+ ['🥝 Тропические фрукты (киви, ананас, папайя)','Ферменты разрушают белок. Не оставлять в контакте с творогом/пахтой дольше нескольких минут.'],
+ ['🥜 Бразильские орехи (селен)','Строго 2–3 ореха в день — буст селена. Больше 4 штук токсично: риск селеноза. Правило Тестостерона из гейнер-версии плана.'],
+ ['🧂 Соль и баланс калия','Порог отёков — 10–12 г/сут, норма 5–6 г. Горчица, фисташки и семечки — строго несолёные. После солёных консервов — свежий сельдерей/паприка (калий).'],
+ ['🥩 Консервы и субпродукты','Выбирать белок 16–18 г/100 г ({{говяжье сердце|cook::anc-lazy3}} — лидер по Q10 и железу; дешёвую тушёнку 7–9 г — избегать). Разогревать, жир сливать.'],
+ ['💧 Вода: норма и лимит','Норма: 3.2–3.7 л (масс) / 3.4–4.0 л (срез), весь объём — до 21:00. Лимит ~4.5 л/сутки: перебор вымывает натрий и калий (отёки, судороги, слабость), выпитый залпом — риск гипонатриемии: головная боль, тошнота, спутанность. Вода балансируется с солью: на 4+ л держать норму соли, а не отказываться от неё.']
+],
+recipes:[
+ {tt:'🍋 Лимонно-орегановый маринад для курицы в аэрогриле (500–600 г)',ds:[
+  'Ингредиенты: рафинированное кукурузное масло 2 ст. л. + лимонный сок 1 ст. л. + орегано 1.5 ч. л. + чеснок 2 зубчика + паприка 0.5 ч. л. + соль 0.5–1 ч. л. + чёрный перец 0.25 ч. л.',
+  'Курицу обсушить бумажным полотенцем (для корочки), обмазать, мариновать 20–30 мин при комнатной температуре (не дольше 40 — лимон пересушит волокна).',
+  'Совет: только рафинированное кукурузное масло — точка дымления до 230°C, не горчит при обдуве горячим воздухом. Масло защищает орегано и чеснок от подгорания.']}
+],
+
+/* ---------- ТРЕНИРОВКИ (Updated_Workout_Program) ---------- */
+gymDays:{
+ 'ВТ — PUSH':{sub:'Грудь · Плечи · Трицепс',ex:[
+  ['Жим штанги/гантелей лежа','4×6–8','RIR 1–2 · темп 3-0-1-0','Тяжёлый силовой стиль'],
+  ['Жим гантелей сидя (плечи)','3×10–12','RIR 1–2','—'],
+  ['Жим на скамье вниз головой / Dips Machine','3×8–10','RIR 1–2','Вместо брусьев. Альт.: гравитрон, кроссовер вниз'],
+  ['Махи гантелями в стороны','4×12–15','RIR 0 · темп 2-0-1-1','Полный отказ']]},
+ 'ЧТ — PULL':{sub:'Спина · Бицепс',ex:[
+  ['Тяга верхнего блока к груди','4×6–8','RIR 1–2','Тяжёлый стиль. Альт.: гравитрон, тяга штанги в наклоне'],
+  ['Рычажный тренажёр (Хаммер) / гориз. тяга','3×10–12','RIR 1–2','Вместо тяги гантели — фиксация корпуса. Альт.: Т-гриф с упором'],
+  ['Сгибания «Молот»','4×12','RIR 1','—'],
+  ['Вис на турнике','1 подход','максимум','Прямой хват, активный стиль']]},
+ 'СБ — LEGS':{sub:'Ноги (акцент квадрицепсы) · Пресс',ex:[
+  ['Приседания со штангой на спине','4×6–8','RIR 1–2 · темп 3-1-X-0','Максимальная сила'],
+  ['Жим ногами / Гакк-присед','4×8–10','RIR 1–2','Стопы ниже на платформе — изоляция квадрицепсов'],
+  ['Сгибания ног в тренажёре','4×10–12','RIR 1–2 · темп 2-0-1-1','Чистая изоляция бицепса бедра'],
+  ['Скручивания на римском стуле','3×15–20','фиксация 2 сек','RIR 1']]}
+},
+home:{
+ 'День 1 — PUSH':{ex:[
+  ['Отжимания «Лучник»','4×6–8','на руку · темп 4-0-1-0','База для отжиманий на одной руке'],
+  ['Отжимания «Домиком» (Pike)','3×8–12','темп 3-0-1-0','Ноги можно на стул. Вертикальный жим'],
+  ['Отжимания от возвышения / паралеты','3×10–12','темп 3-0-1-0','Замена брусьев — акцент на низ груди'],
+  ['Алмазные отжимания','3×12–15','RIR 0','В отказ. Добивка трицепса']]},
+ 'День 2 — LEGS & CORE':{ex:[
+  ['Приседания на одной ноге','3×6–8','на ногу · темп 4-0-1-0','С опорой или без'],
+  ['Выпады назад на месте','3×12–15','на ногу','Квадрицепс под контролем'],
+  ['Ягодичный мостик на одной ноге','3×15','на ногу · фикс 2 сек','Задняя поверхность бедра'],
+  ['Планка с подъёмом рук','3×45–60 сек','—','Таз неподвижен']]},
+ 'День 3 — PULL':{ex:[
+  ['Скольжения на полу (Bodyweight Pulldown)','4×10–12','темп 3-0-1-1','Тяга веса тела полотенцем, лёжа на животе'],
+  ['Обратные подтягивания от края стола','3×8–12','темп 3-0-1-1','Ноги в пол, грудь к столешнице'],
+  ['Гиперэкстензия «Супермен»','4×15','фиксация 2 сек','Разгибатели спины'],
+  ['Сгибания на бицепс с полотенцем','3×12–15','темп 3-0-1-1','Сопротивление — собственной ногой']]}
+},
+rehab:{
+ rules:['Исключить осевую нагрузку: никаких приседаний со штангой, становых/румынских тяг и тяжелых жимов стоя',
+  'Исключить скручивания корпуса: никаких боковых планок, наклонов в стороны и римских стульев',
+  'Фиксация поясницы: жёстко прижата к скамье или спинке сиденья во всех упражнениях',
+  'Снижение весов: 12–15 повторений, умеренные веса, без жёсткого отказа'],
+ days:{
+  'День 1 — PUSH':[
+   ['Жим гантелей лежа (ноги на скамье)','4×10–12','Мост исключён, поясница прижата'],
+   ['Жим гантелей сидя (75–80°)','3×12–15','Плотно прижать таз и спину'],
+   ['Кроссовер / «Бабочка»','3×12–15','Безопасная изоляция груди'],
+   ['Махи сидя с опорой на спинку','4×12–15','Исключает читинг поясницей']],
+  'День 2 — LEGS':[
+   ['Жим ногами','4×12–15','Комфортная амплитуда, таз не отрывается'],
+   ['Болгарские сплит-приседания (без веса)','3×10–12','Рука на опоре, корпус вертикально'],
+   ['Сгибания ног в тренажёре','4×12–15','Изоляция вместо румынской тяги'],
+   ['Разгибания ног сидя','3×15','Дополнительный объём на квадрицепс'],
+   ['Скручивания на полу','3×15–20','Только лопатки, поясница на полу']],
+  'День 3 — PULL':[
+   ['Тяга верхнего блока сидя','4×10–12','Корпус строго вертикально'],
+   ['Горизонтальная тяга / Т-гриф с упором','4×10–12','Вместо тяги в наклоне — разгружает поясницу'],
+   ['Махи назад на наклонной скамье','3×12–15','Изоляция задней дельты'],
+   ['Сгибания на бицепс сидя','3×12–15','Спина зафиксирована']]}
+},
+methodology:{
+ styles:[
+  ['Силовой (Power)','6–8 повт.','80–85% от 1ПМ','RIR 1–2','Отдых 3–5 мин','Базовые: присед, жим'],
+  ['Гипертрофия (Mass)','8–12 (ноги 10–15)','65–75% от 1ПМ','RIR 1–2 (финал 0–1)','Отдых 1.5–2 мин','Жимы сидя, тяги'],
+  ['Отказ (RIR 0)','до техн. невозможности','<60–65% от 1ПМ','RIR 0','Отдых 1–1.5 мин','Махи, изоляция, калистеника']],
+ tempo:'Темп кодируется 4 цифрами (например 4-0-1-0): эксцентрика → пауза внизу → концентрика (X = взрыв) → пауза вверху. Шаблоны: база 3-0-1-0 / 3-1-X-0 · изоляция 2-0-1-1 · дом 4-0-1-0 (долгое опускание).',
+ epley:'1ПМ = Вес × (1 + Повторения / 30) — формула субмаксимального теста Эпли',
+ double:'Двойная прогрессия: фиксируем вес → растим повторы от нижней к верхней границе → выполнил верхнюю ВО ВСЕХ подходах → +2.5–5% к весу, назад к нижней границе.'
+},
+progressMethods:[
+ ['Тройная прогрессия','Изоляция (махи, руки, тренажёры)','Рост повторов → сокращение отдыха (90→60 сек) → рост веса. Безопасность суставов при шаге гантелей 25%+'],
+ ['Волновая периодизация','Тяжёлая база (присед, жимы)','Чередование волн: инт. 80–85% (6 повт.) → объём 65–70% (10 повт.) → пик (4–5 повт.) → новый цикл выше. Профилактика выгорания ЦНС'],
+ ['Обратная пирамида (RPT)','Многосуставные, жимы ногами','Тяжелейший подход ПЕРВЫМ на свежие силы (RIR 1) → −10% веса и +2 повт. → ещё −10% и +2 повт. Максимальное рекрутирование волокон']
+],
+cycle:[
+ ['Неделя 1','Втягивающая','RIR 2–3 — адаптация суставов и связок'],
+ ['Недели 2–3','Разгон объёма','Двойная прогрессия, RIR 2'],
+ ['Недели 4–5','Пиковая нагрузка','Максимальные веса, RIR 1, жёсткий контроль темпа'],
+ ['Неделя 6','Делоад','−20–30% веса, −1 подход, RIR 4–5. Новый цикл: +2.5–5%']
+],
+
+/* ---------- ДОБАВКИ (Матрица V5.3 + supplements_schedule) ---------- */
+supps:[
+ {t:'09:30',n:'L-Лизин',dose:'1000 мг',g:'Защита связок, сухожилий, синтез коллагена',w:'Натощак за 20 мин до еды, запить водой'},
+ {t:'09:50',n:'Витамин D3 + K2',dose:'по назначению',g:'Синтез тестостерона, распределение кальция',w:'Строго с {{жирным завтраком|food:meals:meal-1}} (орехи и семечки)'},
+ {t:'09:50',n:'Грецкие орехи + семечки',dose:'5–6 шт / 20–25 г',g:'Растительная Омега-3, селен и витамин Е',w:'Несолёные. Источник для щитовидной железы'},
+ {t:'11:30',n:'Зелёный чай + лимон',dose:'1 чашка',g:'Катехины усваиваются в 13 раз лучше с витамином С',w:'Заливать лимон в чай, остывший до 55–60°C'},
+ {t:'13:15',n:'Омега-3 + свекольный сок',dose:'1–2 капс. / 150 мл',g:'Инсулин-чувствительность и NO-пампинг',w:'За 45 мин до зала, НЕ натощак'},
+ {t:'16:30',n:'Креатин моногидрат',dose:'5–6 г',g:'Рост АТФ, гидратация мышц, рост силы',w:'Сразу после зала с {{бургером|food:meals:meal-3}} (дозировка под 82.5 кг)'},
+ {t:'16:30',n:'Куркума + чёрный перец',dose:'на кончике ножа',g:'Противовоспалительный щит для суставов',w:'В горчицу бургера. Синергия пиперина'},
+ {t:'21:30',n:'Тыквенные семечки + фисташки',dose:'15–20 г / 30–35 г',g:'Цинк, медь — тестостерон; аргинин — пампинг',w:'Строго несолёные'},
+ {t:'23:45',n:'Глицинат магния',dose:'300–400 мг',g:'Расслабление ЦНС, глубокий сон',w:'За 15 мин до сна, через 45+ мин после {{молочки|food:meals:meal-6}}'}
+],
+fats:{
+ classes:[
+  ['Насыщенные','Говяжий жир, сливочное масло, желтки','Строительный материал для тестостерона, мембраны клеток','Легко запасаются; вытопленный жир не перегружать ЖКТ на ночь'],
+  ['Мононенасыщенные','Оливковое масло, авокадо, миндаль, фундук','Эластичность сосудов, текучесть крови, защита сердца','«Чистое топливо», редко откладываются в жир'],
+  ['Полиненасыщенные','Омега-3 капсулы, жирная рыба, рапсовое масло','Подавление воспалений в суставах, чувствительность к инсулину','Омега-3 незаменимы; Омега-6 держать в балансе']
+ ],
+ min:65, opt:'75–90 г/сут (для 81.5 кг минимум 65 г)'
+}
+};
+
+/* ============================================================
+   РЕНДЕР
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const screen=$('#screen');
+const store=(k,v)=>localStorage.setItem('fo_'+k,JSON.stringify(v));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('fo_'+k))??d}catch(e){return d}};
+/* Иконка «Костёр с котлом» для категории «Приготовление» */
+const FIRE=(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="vertical-align:-3px"><circle cx="10.2" cy="2.2" r=".9" fill="currentColor" opacity=".8"/><circle cx="13.9" cy="1.2" r=".7" fill="currentColor" opacity=".55"/><path d="M5.5 5h13v2.6a6.5 6.5 0 0 1-13 0V5z" fill="currentColor"/><path d="M3.6 5.8 5.9 4M20.4 5.8 18.1 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M12 14.2c1.9 1.1 2.9 2.8 2.9 4.4 0 1.3-1.3 2.1-2.9 2.1s-2.9-.8-2.9-2.1c0-1.6 1-3.3 2.9-4.4z" fill="#f59e0b"/><path d="M6 21.6 18 19M18 21.6 6 19" stroke="#a97142" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+/* Флаги протоколов: 🟢 по плану · 🟡 нарекание · 🚩 нарушение */
+let demo=load('demo',false);
+function toggleDemo(){demo=!demo;store('demo',demo);render()}
+function dismissHint(){store('hint1',true);render()}
+function chip(c,t){return `<span class="flag ${c}">${t}</span>`}
+function mealChip(m){
+ if(!demo) return chip('green','🟢 в протоколе');
+ if(m.tt.includes('граница')||m.tt.includes('углеводов НЕТ')) return chip('yellow','🟡 углеводы позже границы');
+ if(m.tt.includes('бургер')) return chip('yellow','🟡 чай сразу после белка');
+ return chip('yellow','🟡 отклонение от плана');
+}
+/* 🔴 красный — пробит жёсткий лимит безопасности, компенсации нет.
+   🟡 жёлтый — разовое отклонение, у плана есть компенсация; при систематическом повторении эскалирует в красный. */
+const RED_VIOL=[
+ {t:'6 бразильских орехов за день',r:'Передоз селена (селеноз): жёсткий лимит — норма строго 2–3 шт, больше 4 токсично ({{правило орехов|food:rules:anc-rule-3}}). Компенсации нет, только разбор ошибки.'}
+];
+const YEL_VIOL=[
+ {t:'Быстрые углеводы после 19:00 (лапша БП)',r:'Разовое отклонение: активируй {{протокол компенсации 48 часов|food:prot:anc-prot-0}}. Чаще 1 раза в неделю — эскалирует в красный (блокада гормона роста, отёки).'},
+ {t:'Майонезный соус к кольцам кальмара',r:'Жиры вне плана V5.3: учесть в дневном БЖУ и не повторять систематически.'},
+ {t:'Чай сразу после мясного приёма',r:'Танины снизили усвоение железа и цинка этого приёма. Перерыв между белком и чаем — строго 1.5 часа.'}
+];
+function demoBanner(){
+ if(!demo) return `<div class="banner green"><span class="big-ic">✅</span><div>
+  <h4>День в протоколе</h4>
+  <div class="sub">Нарушений не зафиксировано: приёмы, добавки и тренировки идут по плану V5.3 — все флаги зелёные.</div>
+ </div></div>
+ <button class="demoBtn" onclick="toggleDemo()">🚩 Демо: показать день с красными флагами</button>`;
+ return `<div class="banner red"><span class="big-ic">🚩</span><div>
+  <h4>КРАСНЫЙ ФЛАГ · ${RED_VIOL.length} опасное + ${YEL_VIOL.length} нарекания</h4>
+  <div class="sub">Демо «нарушал всё и сильно»: опасное нарушение — красным, компенсируемые отклонения — жёлтым.</div>
+  <div class="vlist">
+   ${RED_VIOL.map(v=>`<div class="vitem"><b>🔴 ${v.t}</b><br>${tx(v.r)}</div>`).join('')}
+   ${YEL_VIOL.map(v=>`<div class="vitem y"><b>🟡 ${v.t}</b><br>${tx(v.r)}</div>`).join('')}
+  </div>
+ </div></div>
+ <button class="demoBtn" onclick="toggleDemo()">✅ Вернуть день в протокол (зелёные флаги)</button>`;
+}
+const DAYS=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const now=new Date();
+$('#hdDate').textContent=`${DAYS[now.getDay()]}, ${now.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`;
+
+/* Режимы: набор массы / похудение */
+let mode=load('mode',null);
+function setMode(m){mode=m;store('mode',m);updateModeSw();render()}
+function updateModeSw(){
+ $('#modeSw').innerHTML=mode===null?'':`<button class="${mode==='mass'?'on':''}" onclick="setMode('mass')">💪 Набор массы</button>
+  <button class="cut ${mode==='cut'?'on':''}" onclick="setMode('cut')">🔥 Похудение</button>`;
+ if(mode)$('#hdDate').textContent=`${DAYS[now.getDay()]}, ${now.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${mode==='cut'?'режим похудения':'план V5.3 · набор'}`;
+}
+function rOnboard(){
+ return `<div style="padding:36px 8px 0;text-align:center">
+  <div style="font-size:36px">🏋️</div>
+  <h2 style="margin-top:10px;font-size:25px;font-weight:800">FITNESS<span style="color:var(--accent)">ONE</span></h2>
+  <div class="sub" style="margin-top:7px">Всё-в-одном: питание, тренировки, добавки и дневник. Выбери цель — план подстроится.</div>
+ </div>
+ <div class="sec-title">С какой цели начнём?</div>
+ <div class="card" onclick="setMode('mass')" style="cursor:pointer">
+  <h3>💪 Набор массы <span class="tag green">профицит</span></h3>
+  <div class="sub">82.5 → 88 кг качественной массы. Калории 3050–3250, белок 175–195 г. Шесть приёмов, бургер после зала, пахта + творожная масса на ночь — план V5.3.</div>
+ </div>
+ <div class="card" onclick="setMode('cut')" style="cursor:pointer">
+  <h3>🔥 Похудение <span class="tag orange">дефицит</span></h3>
+  <div class="sub">82.5 → 75 кг без потери мышц. Калории 2400–2600, белок 185–205 г. Углеводы урезаны, белок сохранён высоким.</div>
+ </div>
+ <div class="note">Режим можно переключить в любой момент кнопкой сверху на главном экране.</div>`;
+}
+
+const NAV=[
+ ['dash','🏠','Главная'],['cook','cook','Приготовление'],['food','🍽','Питание'],
+ ['supp','💊','Добавки'],['train','🏋️','Тренировки'],['log','📊','Дневник']];
+let tab='dash', sub={food:'meals',train:'gym'};
+
+function navRender(){
+ $('#nav').innerHTML=NAV.map(([id,ic,lb])=>
+  `<button class="${tab===id?'on':''}" onclick="go('${id}')"><span class="ic">${id==='cook'?FIRE(19):ic}</span>${lb}</button>`).join('');
+}
+function go(id){tab=id;sub.food='meals';sub.train='gym';navRender();render();window.scrollTo(0,0)}
+function goSub(g,s){sub[g]=s;render()}
+/* Переход по внутренней ссылке: вкладка → подвкладка → карточка (с подсветкой) */
+function jump(tabId,subKey,anchor){
+ tab=tabId;
+ if(tabId==='food'&&subKey) sub.food=subKey;
+ if(tabId==='train'&&subKey) sub.train=subKey;
+ navRender();render();
+ if(anchor)setTimeout(()=>{
+  const el=document.getElementById(anchor);
+  if(el){
+   if(el.tagName==='DETAILS')el.open=true;
+   if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});
+   el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2000);
+  }
+ },60);
+}
+/* Мини-разметка в текстах: {{видимая фраза|tab:sub:anchor}} → кликабельная ссылка */
+function tx(s){return String(s).replace(/\{\{(.+?)\|(.+?)\}\}/g,(m,label,tgt)=>{
+ const a=tgt.split(':');
+ return `<span class="lnk" onclick="event.stopPropagation();jump('${a[0]}','${a[1]||''}','${a[2]||''}')">${label}</span>`;
+})}
+/* Тот же текст без разметки — для коротких превью */
+const plain=s=>String(s||'').replace(/\{\{(.+?)\|.+?\}\}/g,'$1');
+
+function chk(id){return load(id,false)?'done':''}
+function toggle(id,el){
+ const v=!load(id,false);store(id,v);
+ render();
+}
+/* КБЖУ по 8 слотам расписания (ритуал, завтрак, предтрен, бургер, 19:00, ужин, перед сном, магний) */
+const SLOT_MACROS={
+ mass:[[0,0,0,0],[740,34,28,88],[310,34,3,36],[620,38,18,75],[560,38,8,82],[480,36,26,14],[340,32,7,18],[0,0,0,0]],
+ cut: [[0,0,0,0],[470,36,20,36],[190,26,2,16],[340,36,14,14],[310,38,6,14],[410,34,20,12],[260,30,4,12],[0,0,0,0]]
+};
+/* Интерактивный чекин привычек (WHOOP Journal) */
+function jGet(k,def){return demo?(k==='nuts'?6:false):load('j_'+k,def)}
+function jSet(k,v){
+ if(demo){demo=false;store('demo',false)}
+ store('j_'+k,v);
+ const nuts=load('j_nuts',2), tOk=load('j_tan',true), cOk=load('j_carb',true), mOk=load('j_mayo',true);
+ if(nuts>4 || !tOk || !cOk || !mOk){ /* живой флаг из чекина */ }
+ render();
+}
+function jNuts(d){
+ const cur=jGet('nuts',2);
+ const next=Math.max(0,Math.min(10,cur+d));
+ if(next>=6){demo=true;store('demo',true)}
+ else if(demo && next<=4){demo=false;store('demo',false)}
+ store('j_nuts',next);render();
+}
+function svgRing(pct,color,label,valText){
+ const r=31, c=2*Math.PI*r, off=(c*(1-Math.min(100,Math.max(0,pct))/100)).toFixed(1);
+ return `<div class="w-ring"><div class="r-box">
+  <svg viewBox="0 0 76 76"><circle class="r-bg" cx="38" cy="38" r="${r}"/>
+   <circle class="r-fg" cx="38" cy="38" r="${r}" stroke="${color}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off}"/></svg>
+  <span class="r-val" style="color:${color}">${valText}</span></div>
+  <span class="r-lbl">${label}</span></div>`;
+}
+function waterNow(){dayStamp('water');return load('water',0)}
+function saltNow(){dayStamp('salt');return load('salt',0)}
+function dayStamp(k){const t=new Date().toLocaleDateString('ru-RU');if(load(k+'D','')!==t){store(k+'D',t);store(k,0)}}
+function addWater(){store('water',waterNow()+0.25);render()}
+function subWater(){store('water',Math.max(0,waterNow()-0.25));render()}
+function addSalt(){store('salt',saltNow()+0.5);render()}
+function renderWater(){const w=$('#wcnt');if(w)w.textContent=waterNow().toFixed(2)}
+
+/* ---------- ЭКРАНЫ ---------- */
+function rDash(){
+ const p=DATA.profile, md=DATA.modes[mode], done=+(load('w'+weekKey(),0)), gymToday=gymTodayInfo();
+ const meals=mode==='cut'?DATA.cutMeals:DATA.meals, mk=mode==='cut'?'cm':'m';
+ const wCap=md.water[1], wMax=md.waterMax||4.5, wTot=Math.round(wMax/0.25);
+ const wOver=waterNow()>wCap, wDanger=waterNow()>wMax;
+ const wk=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], todayIdx=(now.getDay()+6)%7;
+ const gain=md.target>p.current;
+ const prog=gain?Math.min(100,Math.round((p.current-p.start)/(md.target-p.start)*100)):0;
+
+ /* Подсчёт съеденного КБЖУ и прогресса колец WHOOP */
+ const slots=SLOT_MACROS[mode]||SLOT_MACROS.mass;
+ let eKcal=0,eP=0,eF=0,eC=0,mDone=0;
+ meals.forEach((_,i)=>{if(load(mk+i,false)){mDone++;const s=slots[i]||[0,0,0,0];eKcal+=s[0];eP+=s[1];eF+=s[2];eC+=s[3];}});
+ const goalKcal=Math.round((md.kcal[0]+md.kcal[1])/2), remKcal=Math.max(0,goalKcal-eKcal);
+ const goalP=md.protein[1], goalF=md.fat[1], goalC=mode==='cut'?250:355;
+ const nuts=jGet('nuts',2), tanOk=jGet('tan',true), carbOk=jGet('carb',true), scrOk=jGet('scr',true);
+ const m1=!wOver&&!wDanger, m2=saltNow()<=md.salt[1], m3=nuts<=4, m4=tanOk, m5=carbOk;
+ const okCnt=[m1,m2,m3,m4,m5].filter(Boolean).length;
+ const recPct=demo?42:Math.min(100,Math.round(55+(mDone/8)*25+(okCnt/5)*20));
+ const slpPct=scrOk&&!demo?92:68;
+ const strVal=(10.5+mDone*0.5).toFixed(1);
+ const mealHints=[
+  ['g','✓ Защита связок и усвоение кальция'],
+  ['g','✓ Витамин Е + Селен · танины отложить до 11:30'],
+  ['g','✓ Чистая энергия без жиров и клетчатки'],
+  ['y','⚡ Пик железа и цинка · без молочки и чая 1.5 ч'],
+  ['y',mode==='cut'?'⚡ Белок + овощи · плотные углеводы закрыты в 16:30':'⚡ Последняя точка плотных углеводов (19:00)'],
+  ['g','✓ Омега-3 + Аргинин · воду завершить до 21:00'],
+  ['g','✓ Медленный белок + корица против скачка инсулина'],
+  ['g','✓ Глубокая фаза сна и разгрузка ЦНС']
+ ];
+ return `
+ ${demoBanner()}
+ ${!load('hint1',false)?`<div class="card"><h3>👋 Первый раз здесь?</h3>
+  <div class="sub">Синие подчёркнутые фразы — это ссылки: нажми, и приложение сразу откроет нужный рецепт, приём или правило, а карточка подсветится. Флаги на карточках: 🟢 по плану · 🟡 нарекание · 🔴 опасно · 🔵 действие в ответ на нарушение.</div>
+  <button class="demoBtn" style="margin:10px 0 0" onclick="dismissHint()">Понятно, погнали</button></div>`:''}
+ <div class="w-rings">
+  ${svgRing(slpPct,'#38bdf8','Сон · Режим',slpPct+'%')}
+  ${svgRing(recPct,demo?'#f87171':recPct>=80?'#4ade80':'#fbbf24','Протокол',recPct+'%')}
+  ${svgRing(Math.min(100,Math.round(strVal/21*100)),'#a78bfa','Нагрузка',strVal)}
+ </div>
+ <div class="mon-grid">
+  <div class="mon-tile">
+   <div class="mt-hd"><span>Биохимия дня</span><span>›</span></div>
+   <div class="mt-st" style="color:${okCnt===5?'var(--accent)':okCnt>=3?'#fbbf24':'var(--red)'}">
+    <span>${okCnt===5?'✓':'⚠'}</span><span>${okCnt===5?'В НОРМЕ':'ВНИМАНИЕ'}</span>
+   </div>
+   <div class="mt-sub">${okCnt}/5 метрик в протоколе</div>
+  </div>
+  <div class="mon-tile">
+   <div class="mt-hd"><span>Сон сегодня</span><span>›</span></div>
+   <div class="mt-st" style="color:var(--blue)"><span>🌙 ${p.sleep.bed}</span><span style="color:var(--dim)">→</span><span>${p.sleep.wake}</span></div>
+   <div class="mt-sub">Тёплый экран с ${p.sleep.warm} · Магний 23:45</div>
+  </div>
+ </div>
+ <div class="kcal-card">
+  <div class="kcal-head"><span>Баланс калорий (отмечай приёмы ✓)</span><span>${mDone}/8 приёмов</span></div>
+  <div class="kcal-eq">
+   <div class="k-col"><div class="k-num">${goalKcal}</div><div class="k-sub">Цель</div></div>
+   <div class="k-op">−</div>
+   <div class="k-col"><div class="k-num" style="color:var(--accent)">${eKcal}</div><div class="k-sub">Съедено</div></div>
+   <div class="k-op">=</div>
+   <div class="k-col"><div class="k-num" style="color:var(--orange)">${remKcal}</div><div class="k-sub">Осталось ккал</div></div>
+  </div>
+  <div class="bar"><i style="width:${Math.min(100,Math.round(eKcal/goalKcal*100))}%"></i></div>
+  <div class="m-rings">
+   <div class="m-ring"><div class="mv" style="color:var(--accent)">${eP} / ${goalP}г</div><div class="mk">Белки</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eP/goalP*100))}%;background:var(--accent)"></i></div></div>
+   <div class="m-ring"><div class="mv" style="color:var(--orange)">${eF} / ${goalF}г</div><div class="mk">Жиры (мин 65г)</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eF/goalF*100))}%;background:var(--orange)"></i></div></div>
+   <div class="m-ring"><div class="mv" style="color:var(--blue)">${eC} / ${goalC}г</div><div class="mk">Углеводы</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eC/goalC*100))}%;background:var(--blue)"></i></div></div>
+  </div>
+ </div>
+ <div class="hero">
+  <div class="big">
+   <div class="lbl">${gain?'Вес → цель':'Сушка → цель'} ${md.target} кг</div>
+   <div class="num">${p.current} <small>кг</small></div>
+   <div class="togo">осталось ${gain?'+':'−'}${Math.abs(md.target-p.current).toFixed(1)} кг</div>
+   <div class="bar"><i style="width:${prog}%"></i></div>
+  </div>
+  <div class="side">
+   <div class="mini"><div class="lbl">Калории</div><div class="val">${md.kcal[0]}–${md.kcal[1]}<small> ккал</small></div></div>
+   <div class="mini"><div class="lbl">Сон</div><div class="val">${p.sleep.bed}–${p.sleep.wake}</div></div>
+  </div>
+ </div>
+ <div class="macro">
+  <div><div class="v b">${md.protein[0]}–${md.protein[1]}</div><div class="k">Белки, г</div></div>
+  <div><div class="v f">${md.fat[0]}–${md.fat[1]}</div><div class="k">Жиры, г</div></div>
+  <div><div class="v c">${md.carb}</div><div class="k">Углеводы, г</div></div>
+  <div><div class="v" style="color:var(--purple)">${md.water[0]}–${md.water[1]}</div><div class="k">Вода, л</div></div>
+ </div>
+ <div class="card water">
+  <span class="glass">💧</span>
+  <div><span class="cnt" id="wcnt" style="${wDanger?'color:var(--red)':wOver?'color:var(--orange)':''}">${waterNow().toFixed(2)}</span> <small style="color:var(--muted)">/ ${wCap} л · до 21:00</small>
+   <div class="dots">${Array.from({length:wTot},(_,i)=>{
+    const seg=i*0.25>=wCap?' over':'';
+    return `<i class="${i*0.25<waterNow()?'on':''}${seg}"></i>`}).join('')}</div>
+   <div class="saltlegend">${tx(`Норма ${md.water[0]}–${md.water[1]} л до 21:00 (синяя зона) · выше — <b>перебор</b>: отёки, вымывание натрия и калия · <b>лимит ${wMax} л</b> — риск гипонатриемии · {{Тяжело не пить после 9? Советы|food:prot:anc-prot-4}}`)}</div>
+   ${wDanger?`<div class="wWarn red">🚩 ${waterNow().toFixed(2)} л — ОПАСНО: риск гипонатриемии (головная боль, тошнота, спутанность, судороги). Пить прекратить, удерживать норму соли ${md.salt[0]}–${md.salt[1]} г — вода и натрий балансируются вместе.</div>`:wOver?`<div class="wWarn">⚠️ Перебор воды: утренние отёки, вымывание натрия и калия, нагрузки на почки, туалет ночью. До 21:00 больше не пить.</div>`:''}
+  </div>
+  <div class="wBtns"><button onclick="addWater()">+250 мл</button><button class="minus" onclick="subWater()">−250</button></div>
+ </div>
+ <div class="card water">
+  <span class="glass">🧂</span>
+  <div><span class="cnt" style="color:#e2e8f0">${Math.min(saltNow(),12).toFixed(1)}</span> <small style="color:var(--muted)">/ ${md.salt[0]}–${md.salt[1]} г · норма соли (${mode==='cut'?'строже в срезе':'масс-режим'})</small>
+   <div class="dots dots-salt">${Array.from({length:12},(_,i)=>{
+    const on=i<saltNow(),hot=on&&i>=6;
+    return `<i class="${on?'on':''}${hot?' hot':''}${!on&&i>=6?' danger':''}"></i>`}).join('')}</div>
+   <div class="saltlegend">Норма — до <b>6 г</b> (белая зона) · порог отёков <b>10–12 г</b> (тёмная зона справа) · при солёных консервах — свежий сельдерей или паприка (калий)</div>
+  </div>
+  <button class="saltBtn" onclick="addSalt()">+0.5 г</button>
+ </div>
+ ${gymToday.card}
+ <div class="sec-title">Журнал привычек · Чекин дня</div>
+ <div class="j-card">
+  <div class="j-row">
+   <div><div class="j-tt">🥜 Бразильские орехи (селен)</div><div class="j-ds">Норма 2–3 шт · &gt;4 шт токсично (красный флаг)</div></div>
+   <div class="j-btns">
+    <button class="j-btn" onclick="jNuts(-1)">−</button>
+    <span class="j-cnt" style="color:${nuts>4?'var(--red)':nuts>=2?'var(--accent)':'var(--text)'}">${nuts}</span>
+    <button class="j-btn" onclick="jNuts(1)">+</button>
+   </div>
+  </div>
+  <div class="j-row">
+   <div><div class="j-tt">🍵 Чай/кофе строго через 1.5 ч после белка?</div><div class="j-ds">Защита усвоения железа и цинка от танинов</div></div>
+   <div class="j-btns">
+    <button class="j-btn ${!tanOk?'no':''}" onclick="jSet('tan',false)">✕</button>
+    <button class="j-btn ${tanOk?'ok':''}" onclick="jSet('tan',true)">✓</button>
+   </div>
+  </div>
+  <div class="j-row">
+   <div><div class="j-tt">🕖 Без быстрых углеводов после ${mode==='cut'?'16:30':'19:00'}?</div><div class="j-ds">Защита ночного соматотропина (гормона роста)</div></div>
+   <div class="j-btns">
+    <button class="j-btn ${!carbOk?'no':''}" onclick="jSet('carb',false)">✕</button>
+    <button class="j-btn ${carbOk?'ok':''}" onclick="jSet('carb',true)">✓</button>
+   </div>
+  </div>
+  <div class="j-row">
+   <div><div class="j-tt">🌙 Тёплый спектр экрана с 23:15?</div><div class="j-ds">Подготовка ЦНС к глубокой фазе сна в 00:00</div></div>
+   <div class="j-btns">
+    <button class="j-btn ${!scrOk?'no':''}" onclick="jSet('scr',false)">✕</button>
+    <button class="j-btn ${scrOk?'ok':''}" onclick="jSet('scr',true)">✓</button>
+   </div>
+  </div>
+ </div>
+ <div class="sec-title">Расписание дня</div>
+ <div class="card tl">
+  ${meals.map((m,i)=>`
+   <div class="item ${m.warn?'warn':''} ${chk(mk+i)}" onclick="toggle('${mk}${i}',this)">
+    <span class="tm">${m.t}</span>
+    <div class="bd"><div class="tt">${m.icon} ${m.tt}</div>
+     <div class="ds">${m.ds?tx(m.ds):(m.variants?('Варианты: '+m.variants.length+(m.variants[0][0].length<3?'':' — '+m.variants[0][0])):plain(m.base).slice(0,80)+'…')}</div>
+     ${mealHints[i]?`<div class="ctx-hint ${mealHints[i][0]}">${mealHints[i][1]}</div>`:''}</div>
+    <button class="chk">✓</button>
+   </div>`).join('')}
+ </div>
+ <div class="footer">Данные: 10 PDF проекта · Весной — режим похудения · v0.2 WHOOP UI</div>`;
+}
+function gymTodayInfo(){
+ const d=now.getDay();
+ const map={2:['ВТ — PUSH',' PUSH-день в зале'],4:['ЧТ — PULL','PULL-день в зале'],6:['СБ — LEGS','LEG-день в зале']};
+ if(map[d]){const k=map[d][0],g=DATA.gymDays[k];
+  return {card:`<div class="sec-title">Сегодня — зал</div>
+  <div class="card"><h3>🏋️ ${k} <span class="tag blue">${g.sub}</span></h3>
+   ${g.ex.map((e,i)=>`<div class="exrow"><div class="n">${i+1}</div>
+    <div><div class="en">${e[0]}</div><div class="em">${e[3]}</div></div>
+    <div class="sr">${e[1]}<em>${e[2]}</em></div></div>`).join('')}</div>`};}
+ if(d===0)return{card:`<div class="sec-title">Сегодня — восстановление</div>
+  <div class="card"><h3>🚶 Кардио</h3><div class="sub">${DATA.profile.cardio}</div></div>`};
+ return{card:`<div class="sec-title">Сегодня — зал или дом?</div>
+ <div class="card"><h3>🏠 Домашний вариант</h3><div class="sub">Очередной домашний день: PUSH → LEGS&CORE → PULL по кругу. Открой вкладку «Тренировки».</div></div>`};
+}
+function weekKey(){const d=new Date();return d.getFullYear()+'w'+Math.ceil(((d-new Date(d.getFullYear(),0,1))/864e5+1)/7)}
+
+function rCook(){
+ return `<div class="card"><h3>${FIRE(18)} Приготовление</h3>
+  <div class="sub">Готовка без потери биохимии плана: экспресс-ужины за 3–5 минут и рецепты аэрогриля — кольца кальмара и мидии.</div></div>
+  <div class="card"><h3>⚡ «Ленивые» ужины за 3–5 минут${demo?chip('yellow','🟡 заменено лапшой БП'):chip('green','🟢 в протоколе')}</h3>
+  <div class="sub">${tx('Если вечером нет сил готовить — вместо лапши БП. К любому варианту добавить: тыквенные семечки 15–20 г + фисташки 30–35 г ({{после солёного сердца|cook::anc-lazy3}} фисташки — вдвое меньше).')}</div></div>
+  <div class="card"><table class="tb"><tr><th>Вариант</th><th>Сборка</th><th>КБЖУ</th></tr>
+  ${DATA.lazyDinners.map((d,di)=>`<tr id="anc-lazy${di+1}"><td>${d[0]}</td><td>${d[1]}</td><td><span class="kcal">~${d[2]} ккал</span><br>Б ${d[3]} · Ж ${d[4]} · У ${d[5]}</td></tr>`).join('')}</table></div>
+  ${DATA.cooking.map(p=>{
+   const f=demo?(p.fl==='yellow'?['yellow','🟡 майонез — вне плана']:['yellow','🟡 отклонение']):[p.fl,p.flt];
+   return `<div class="card" id="${p.id}"><h3>${FIRE(15)} ${p.tt}${chip(f[0],f[1])}</h3>
+   ${p.ds.map(x=>`<div class="sub" style="margin-top:7px">${tx(x)}</div>`).join('')}</div>`}).join('')}`;
+}
+function rFood(){
+ const meals=mode==='cut'?DATA.cutMeals:DATA.meals;
+ const views={
+ meals:`${mode==='cut'?`<div class="note" style="margin:0 0 10px">🔥 Режим похудения: тот же скелет дня V5.3, но дефицит 2400–2600 ккал. Белок 185–205 г защищает мышцы · углеводы урезаны вдвое и заканчиваются в 16:30 · жиры не ниже 65 г (метаболический минимум) · вода до 4 л · соль 4–6 г · кардио-ходьба 3–4 р/нед (пульс 120–135).</div>`:''}<div class="card"><div class="sub" style="margin-top:0">Структура: 6 приёмов + 2 ритуала · подстройка под подъём 09:00–10:00 и зал 14:00–15:00. Нажми на приём — раскроются варианты и правила.</div></div>
+  ${meals.map((m,i)=>`
+  <details class="acc" id="meal-${i}"><summary>${m.icon}<span>${m.t} · ${m.tt}</span>${mealChip(m)}<span class="arr">▸</span></summary>
+   <div class="body">
+    ${m.ds?`<div>${tx(m.ds)}</div>`:''}
+    ${m.base?`<div style="margin-top:6px"><b>База:</b> ${tx(m.base)}</div>`:''}
+    ${m.variants?m.variants.map(v=>`<div style="margin-top:8px">▸ <b>${v[0]}</b><br>${tx(v[1])}</div>`).join(''):''}
+    ${m.rule?`<div class="rule">⚠ <b>Правило:</b> ${tx(m.rule)}</div>`:''}
+   </div></details>`).join('')}`,
+ prot:`${DATA.protocols.map((p,i)=>{
+   const c=demo?(p.tt.includes('компенсации')?chip('blue','🔵 активирован — было нарушение'):chip('yellow','🟡 нарушен')):chip('green','🟢 соблюдён');
+   return `<div class="card" id="anc-prot-${i}"><h3>${p.tt}${c}</h3>
+   ${p.ds.map(x=>`<div class="sub" style="margin-top:7px">${tx(x)}</div>`).join('')}</div>`}).join('')}`,
+ rules:`<div class="card"><h3>🛡 Скрытые угрозы рациону</h3></div>
+  ${DATA.rules.map((r,i)=>{
+   const c=demo?(r[0].includes('Танины')?chip('yellow','🟡 нарушено: чай после белка'):(r[0].includes('Бразильские')?chip('red','🚩 передоз: 6 шт!'):chip('yellow','🟡 нарушено'))):chip('green','🟢 без нареканий');
+   return `<div class="card" id="anc-rule-${i}"><h3>${r[0]}${c}</h3><div class="sub">${tx(r[1])}</div></div>`}).join('')}`,
+ rec:`${DATA.recipes.map(r=>`<div class="card"><h3>${r.tt}</h3>
+  ${r.ds.map(x=>`<div class="sub" style="margin-top:7px">${x}</div>`).join('')}</div>`).join('')}`,
+ fats:`<div class="card"><h3>🥑 Масла и жиры</h3>
+  <div class="sub">Оптимальная норма: ${DATA.fats.opt}. Факт за день в анализе: ~50.5 г — недобор, компенсировать оливковым/льняным маслом или цельными яйцами.</div></div>
+  <div class="card"><table class="tb"><tr><th>Тип</th><th>Источники</th><th>Роль</th></tr>
+  ${DATA.fats.classes.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}<br><span style="color:var(--dim)">${c[2]}</span></td><td>${c[3]}</td></tr>`).join('')}</table></div>
+  <div class="note">Гейнер-версия плана (77→88 кг) сохранена в архиве: тот же скелет, но 2 приёма Hyper Mass в день и 2700–2900 ккал.</div>`};
+ const tabs=[['meals','Конструктор'],['prot','Протоколы'],['rules','Правила'],['rec','Рецепты'],['fats','Жиры']];
+ return `<div class="subtabs">${tabs.map(([k,l])=>`<button class="${sub.food===k?'on':''}" onclick="goSub('food','${k}')">${k==='cook'?FIRE(13)+' ':''}${l}</button>`).join('')}</div>${views[sub.food]}`;
+}
+
+function rTrain(){
+ const vGym=Object.entries(DATA.gymDays).map(([k,g])=>`
+  <details class="acc" ${k==='ВТ — PUSH'?'open':''}><summary>🏋️ <span>${k}</span>
+   <span class="tag blue" style="margin-left:auto;margin-right:8px">${g.sub||''}</span><span class="arr">▸</span></summary>
+   <div class="body">${g.ex.map((e,i)=>`<div class="exrow"><div class="n">${i+1}</div>
+    <div><div class="en">${e[0]}</div><div class="em">${e[3]}</div></div>
+    <div class="sr">${e[1]}<em>${e[2]}</em></div></div>`).join('')}</div></details>`).join('');
+ const vHome=Object.entries(DATA.home).map(([k,g])=>`
+  <details class="acc"><summary>🏠 <span>${k}</span><span class="arr">▸</span></summary>
+  <div class="body">${g.ex.map((e,i)=>`<div class="exrow"><div class="n">${i+1}</div>
+   <div><div class="en">${e[0]}</div><div class="em">${e[3]}</div></div>
+   <div class="sr">${e[1]}<em>${e[2]}</em></div></div>`).join('')}
+  <div class="sub" style="margin-top:8px">Прогрессия дома: замедление темпа (4 сек опускание). Масса требует профицита и сна.</div></div></details>`).join('');
+ const vRehab=`<div class="card"><h3>🩹 PPL: режим реабилитации спины</h3>
+  <div class="sub">Период купирования боли. Правила:</div>
+  ${DATA.rehab.rules.map(r=>`<div class="sub" style="margin-top:6px">• ${r}</div>`).join('')}</div>
+  ${Object.entries(DATA.rehab.days).map(([k,ex])=>`
+  <details class="acc"><summary>🩹 <span>${k}</span><span class="arr">▸</span></summary>
+  <div class="body">${ex.map((e,i)=>`<div class="exrow"><div class="n">${i+1}</div>
+   <div><div class="en">${e[0]}</div><div class="em">${e[2]}</div></div>
+   <div class="sr">${e[1]}</div></div>`).join('')}</div></details>`).join('')}`;
+ const vMeth=`<div class="card"><h3>📐 Стили тренировок</h3>
+  <table class="tb"><tr><th>Стиль</th><th>Повторы</th><th>% 1ПМ</th><th>RIR</th><th>Отдых</th></tr>
+  ${DATA.methodology.styles.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td>${s[4]}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>⏱ Темп (TUT)</h3><div class="sub">${DATA.methodology.tempo}</div></div>
+  <div class="card"><h3>🧮 Калькулятор 1ПМ (Эпли)</h3>
+   <div class="sub">${DATA.methodology.epley}</div>
+   <div class="calc"><input id="rmW" placeholder="Вес, кг" inputmode="decimal">
+    <input id="rmR" placeholder="Повторы" inputmode="numeric"><button onclick="calcRM()">=</button></div>
+   <div class="res" id="rmRes"></div></div>
+  <div class="card"><h3>📶 Двойная прогрессия</h3><div class="sub">${DATA.methodology.double}</div></div>`;
+ const vProg=`<div class="card"><h3>📈 6-недельный мезоцикл</h3>
+  <div class="weekgrid">${DATA.cycle.map((c,i)=>`<div class="${['w1','w23','w23','w45','w45','w6'][i]}"><span>${c[0].replace('Недели ','Н')}</span>${c[1]}</div>`).join('')}</div>
+  <div class="sub">${DATA.cycle.map(c=>`<b>${c[0]} — ${c[1]}:</b> ${c[2]}`).join('<br>')}</div>
+  <div class="note">После делоада новый цикл стартует с весами на 2.5–5% выше второй недели прошлого цикла — непрерывный безопасный шаг прогресса.</div></div>
+  ${DATA.progressMethods.map(m=>`<div class="card"><h3>${m[0]} <span class="tag purple">${m[1]}</span></h3>
+   <div class="sub">${m[2]}</div></div>`).join('')}`;
+ const views={gym:vGym,home:vHome,rehab:vRehab,meth:vMeth,prog:vProg};
+ const tabs=[['gym','Зал PPL'],['home','Дом'],['rehab','Реабилитация'],['meth','Методика'],['prog','Прогрессия']];
+ return `<div class="subtabs">${tabs.map(([k,l])=>`<button class="${sub.train===k?'on':''}" onclick="goSub('train','${k}')">${l}</button>`).join('')}</div>${views[sub.train]}`;
+}
+
+function calcRM(){
+ const w=parseFloat($('#rmW').value.replace(',','.')), r=parseInt($('#rmR').value);
+ const el=$('#rmRes'); if(!w||!r){el.style.display='block';el.innerHTML='Введи вес и повторы';return}
+ const rm=w*(1+r/30);
+ el.style.display='block';
+ el.innerHTML=`1ПМ ≈ <b>${rm.toFixed(1)} кг</b>
+ <div class="pct">Рабочие зоны: сила 80–85% → ${(rm*.8).toFixed(0)}–${(rm*.85).toFixed(0)} кг (6–8 повт.)<br>
+ гипертрофия 65–75% → ${(rm*.65).toFixed(0)}–${(rm*.75).toFixed(0)} кг (8–12 повт.)</div>`;
+}
+
+function rSupp(){
+ return `<div class="card"><div class="sub" style="margin-top:0">Матрица V5.3 под вес 82.5 кг. Взаимодействия учтены: танины (чай/кофе) — через 1.5 ч после белка, магний — через 45 мин после молочки.</div></div>
+ <div class="card tl">
+ ${DATA.supps.map((s,i)=>`
+  <div class="item ${chk('s'+i)}" onclick="toggle('s${i}',this)">
+   <span class="tm">${s.t}</span>
+   <div class="bd"><div class="tt">${s.n} <span class="tag green">${s.dose}</span></div>
+    <div class="ds">${tx(s.g)}<br><span style="color:var(--orange)">⚠ ${tx(s.w)}</span></div></div>
+   <button class="chk">✓</button>
+  </div>`).join('')}
+ </div>
+ <div class="note">Источники: добавки из матрицы V5.3 + расписание БАДов. D3+K2 — строго с жирной пищей, Омега-3 — не натощак.</div>`;
+}
+
+function rLog(){
+ return `
+ <div class="sec-title">Еженедельный контроль</div>
+ <div class="card"><table class="tb">
+  <tr><th>Неделя</th><th>Вес</th><th>Δ</th><th>Ккал</th><th>Сон 1-10</th><th>Бедро</th><th>Грудь</th></tr>
+  ${DATA.cycle.map((c,i)=>`<tr><td>${c[0]}<br><span style="color:var(--dim);font-weight:400;font-size:10px">${c[1]}</span></td>
+   <td><input class="log" value="${load('lw'+i,'')}" onchange="store('lw${i}',this.value)" placeholder="кг"></td>
+   <td style="color:var(--dim)">—</td>
+   <td><input class="log" value="${load('lc'+i,'')}" onchange="store('lc${i}',this.value)" placeholder=""></td>
+   <td><input class="log" value="${load('ls'+i,'')}" onchange="store('ls${i}',this.value)" placeholder=""></td>
+   <td><input class="log" value="${load('lt'+i,'')}" onchange="store('lt${i}',this.value)" placeholder="см"></td>
+   <td><input class="log" value="${load('lg'+i,'')}" onchange="store('lg${i}',this.value)" placeholder="см"></td></tr>`).join('')}
+ </table>
+ <div class="sub" style="margin-top:8px">Заполнять раз в неделю: средний вес, факт. калорийность, качество сна, обхваты бедра и груди.</div></div>
+
+ <div class="sec-title">Журнал подходов (демо)</div>
+ <div class="card"><h3>🏋️ Жим штанги лежа <span class="tag blue">4×6–8 · RIR 1–2 · 3-0-1-0</span></h3>
+  <table class="tb" style="margin-top:8px"><tr><th>Подход</th><th>Вес × повты</th></tr>
+  ${[1,2,3,4].map(i=>`<tr><td>№ ${i}</td>
+   <td><input class="log" value="${load('bp'+i,'')}" onchange="store('bp${i}',this.value)" placeholder="кг × повт"></td></tr>`).join('')}
+  </table>
+  <input class="log" style="margin-top:9px;text-align:left" value="${load('bpNote','')}" onchange="store('bpNote',this.value)" placeholder="Заметки: самочувствие, техника…">
+ </div>
+
+ <div class="sec-title">Что дальше (заделы макета)</div>
+ <div class="card"><div class="sub">
+  📌 Режим «Похудение» — пересчёт дефицита и меню<br>
+  📌 База продуктов с КБЖУ и подбор порций под остаток калорий<br>
+  📌 Графики веса/обхватов<br>
+  📌 Напоминания по времени приёмов и БАДов<br>
+  📌 Замены упражнений при боли/травме (реабилитационный PPL)</div></div>`;
+}
+
+function render(){
+ if(mode===null){screen.innerHTML=rOnboard();$('#nav').style.display='none';$('#modeSw').style.display='none';return}
+ $('#nav').style.display='flex';$('#modeSw').style.display='flex';
+ const R={dash:rDash,cook:rCook,food:rFood,train:rTrain,supp:rSupp,log:rLog};
+ screen.innerHTML=R[tab]();
+}
+updateModeSw();navRender();render();
+</script>
+</body>
+</html>
