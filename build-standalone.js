@@ -14,8 +14,8 @@ out = out.replace(/\n<link rel="apple-touch-icon"[^\n]*>/, '');
 // 2) убрать регистрацию service worker (для file:// она и так неактивна)
 out = out.replace(/\n\/\* PWA: офлайн-кэш[\s\S]*?catch\(e\)\{\}/, '');
 // 3) пометка в заголовке
-out = out.replace(/<title>FITNESS ONE — макет v0\.[0-9]+<\/title>/,
-  '<title>FITNESS ONE v0.2 — автономная сборка</title>');
+out = out.replace(/<title>FITNESS ONE[^<]*<\/title>/,
+  '<title>FITNESS ONE — автономная сборка</title>');
 
 if (out.includes('manifest.json') || out.includes('serviceWorker.register')) {
   console.error('ОШИБКА: не удалось вычистить внешние ссылки'); process.exit(1);

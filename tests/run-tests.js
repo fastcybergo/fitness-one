@@ -146,11 +146,11 @@ function boot() {
     .replace(/\/\*[\s\S]*?\*\//g, '') // вырезать JS-комментарии, чтобы примеры не считались ссылками
     .matchAll(/\{\{.+?\|(.+?)\}\}/g)].map(m => m[1]);
   const combos = [
-    ['dash', null], ['cook', null], ['supp', null], ['log', null],
+    ['dash', null], ['cook', null], ['drink', null], ['supp', null], ['log', null],
     ['food', 'meals'], ['food', 'prot'], ['food', 'rules'], ['food', 'rec'], ['food', 'fats'],
     ['train', 'gym'], ['train', 'home'], ['train', 'rehab'], ['train', 'meth'], ['train', 'prog'],
   ];
-  const validTabs = new Set(['dash', 'cook', 'food', 'train', 'supp', 'log']);
+  const validTabs = new Set(['dash', 'cook', 'food', 'drink', 'train', 'supp', 'log']);
   const ids = new Set();
   for (const md of ['mass', 'cut']) {
     w.eval("setMode('" + md + "')");
@@ -174,14 +174,14 @@ function boot() {
 
   const marks = {
     dash: 'Расписание дня', cook: 'Ленивые» ужины', food: 'Конструктор',
-    train: 'Зал PPL', supp: 'Матрица V5.3', log: 'Еженедельный контроль',
+    drink: 'Гид по напиткам', train: 'Зал PPL', supp: 'Креатин моногидрат', log: 'Еженедельный контроль',
   };
   let tabsOk = true, badTab = '';
   for (const t in marks) {
     w.eval("go('" + t + "')");
     if (!$t().includes(marks[t])) { tabsOk = false; badTab = t; }
   }
-  T('22. Все 6 вкладок переключаются и рендерятся',
+  T('22. Все 7 вкладок (включая «Напитки») переключаются и рендерятся',
     tabsOk, badTab);
 
   w.eval("go('cook')");
@@ -203,9 +203,10 @@ function boot() {
     p0.querySelector('.flag').className.includes('blue'));
 
   w.eval("goSub('food','rules')");
-  T('26. Правила: 7 карточек, включая «Вода: норма и лимит»',
-    w.eval('DATA.rules.length') === 7 &&
-    $t().includes('Вода: норма и лимит'));
+  T('26. Правила: 8 карточек, включая «Вода» и «Напитки и соки»',
+    w.eval('DATA.rules.length') === 8 &&
+    $t().includes('Вода: норма и лимит') &&
+    $t().includes('Напитки и соки: биохимия и запреты'));
 
   w.eval("go('train');goSub('train','meth');" +
     "document.getElementById('rmW').value='100';" +
