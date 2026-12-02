@@ -61,21 +61,27 @@ function boot() {
     $t().includes('Вес → цель 88 кг'));
 
   w.eval("setMode('cut')");
-  T('4. Режим «Похудение»: сушка до 75 кг',
-    $t().includes('Сушка → цель 75 кг'));
+  const cutOk = $t().includes('Сушка → цель 75 кг') && $t().includes('Мотивированный спортсмен');
+  w.eval("setMode('norm')");
+  const normOk = $t().includes('Поддержание → цель 82.5 кг') && $t().includes('Стандарт (Баланс)');
+  T('4. Режимы «Похудение» (75 кг, спортсмен) и «Стандарт» (82.5 кг, баланс)',
+    cutOk && normOk);
 
-  T('5. Переключатель режимов в шапке (2 кнопки)',
-    w.document.querySelectorAll('.modesw button').length === 2);
+  T('5. Переключатель режимов в шапке (3 кнопки: Набор, Стандарт, Похудение)',
+    w.document.querySelectorAll('.modesw button').length === 3);
 
+  w.eval("setMode('cut')");
   T('6. Режим сохраняется в localStorage',
     w.localStorage.getItem('fo_mode') === JSON.stringify('cut'));
 
   w.eval("setMode('mass')");
   const kcalMass = $t().includes('3050–3250');
+  w.eval("setMode('norm')");
+  const kcalNorm = $t().includes('2750–2850');
   w.eval("setMode('cut')");
   const kcalCut = $t().includes('2400–2600');
-  T('7. Калории пересчитываются по режиму (3050↔2400)',
-    kcalMass && kcalCut);
+  T('7. Калории пересчитываются по 3 режимам (3050 ↔ 2750 ↔ 2400)',
+    kcalMass && kcalNorm && kcalCut);
 
   /* --- Блок 2: трекеры воды и соли --- */
   w.eval("setMode('mass');store('water',0);store('salt',0);render();addWater()");
@@ -119,18 +125,21 @@ function boot() {
 
   /* --- Блок 3: приёмы пищи и режимы --- */
   w.eval("go('dash')");
-  w.eval("toggle('m0',document.querySelector('.tl .item'))");
-  const m0 = w.localStorage.getItem('fo_m0');
+  w.eval("toggle('m1',document.querySelectorAll('.tl .item')[1])");
+  const m1 = w.localStorage.getItem('fo_m1');
+  const eatenA = w.document.querySelector('.kcal-eq').textContent.includes('760');
+  w.eval("setVarIdx(1,1)");
+  const eatenB = w.document.querySelector('.kcal-eq').textContent.includes('690');
   w.eval("setMode('cut')");
   w.eval("toggle('cm0',document.querySelector('.tl .item'))");
-  T('16. Чекбоксы приёмов: раздельные ключи по режимам',
-    m0 === JSON.stringify(true) &&
-    w.localStorage.getItem('fo_cm0') === JSON.stringify(true) &&
-    w.document.querySelector('.tl .item').className.includes('done'));
+  T('16. Чекбоксы приёмов и смена варианта (А=760 → Б=690 ккал) обновляют баланс',
+    m1 === JSON.stringify(true) && eatenA && eatenB &&
+    w.localStorage.getItem('fo_cm0') === JSON.stringify(true));
 
-  w.eval("setMode('mass');go('food')");
-  T('17. Конструктор (набор): 8 приёмов',
-    w.document.querySelectorAll('#screen details.acc').length === 8);
+  w.eval("setMode('mass');adjWeight('cur',0.5);adjGoalKcal(100);go('food')");
+  const wAndKcalEdited = w.eval("getCurWeight()===83 && getGoalMacros('mass').k===3250");
+  T('17. Редактирование веса (82.5→83 кг) и нормы калорий (+100) + 8 приёмов',
+    wAndKcalEdited && w.document.querySelectorAll('#screen details.acc').length === 8);
 
   w.eval("setMode('cut')");
   T('18. Конструктор (срез): 8 приёмов + «бургер без булочки»',
@@ -152,7 +161,7 @@ function boot() {
   ];
   const validTabs = new Set(['dash', 'cook', 'food', 'drink', 'train', 'supp', 'log']);
   const ids = new Set();
-  for (const md of ['mass', 'cut']) {
+  for (const md of ['mass', 'norm', 'cut']) {
     w.eval("setMode('" + md + "')");
     for (const [t, s] of combos) {
       w.eval("tab='" + t + "';" + (s ? "sub." + (t === 'food' ? 'food' : 'train') + "='" + s + "';" : '') + "render()");

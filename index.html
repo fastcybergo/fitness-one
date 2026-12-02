@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
-<title>FITNESS ONE</title>
+<title>FITNESS ONE — макет v0.3</title>
 <style>
 :root{
   --bg:#0a0e13; --card:#141a22; --card2:#1a222d; --line:#243040;
@@ -227,7 +227,32 @@ input.log:focus{outline:1px solid var(--accent2)}
   border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);
   cursor:pointer;transition:.15s}
 .modesw button.on{background:#12291c;color:var(--accent);border-color:#2a5a3c}
+.modesw button.norm.on{background:#0d2334;color:var(--blue);border-color:#1d4560}
 .modesw button.cut.on{background:#2a1a0c;color:#fbbf24;border-color:#5a4620}
+.status-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;border-radius:12px;margin-bottom:10px;font-size:11.5px;font-weight:700}
+.status-pill.ath{background:linear-gradient(90deg,#12291c,#0d1f2d);border:1px solid #235c3a;color:var(--accent)}
+.status-pill.std{background:linear-gradient(90deg,#0d2334,#141d29);border:1px solid #1d4560;color:var(--blue)}
+.status-pill small{font-weight:500;color:var(--muted);font-size:10.5px}
+.edit-chip{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);
+  font-family:inherit;font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px;cursor:pointer}
+.edit-chip:hover{border-color:var(--accent);color:var(--accent)}
+.inline-ed{margin-top:10px;padding:10px;background:rgba(10,14,19,.75);border:1px solid var(--line);border-radius:12px}
+.inline-ed .ed-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;font-size:11.5px}
+.inline-ed .ed-row:last-child{margin-bottom:0}
+.inline-ed input{width:74px;background:var(--card2);border:1px solid var(--line);color:var(--text);
+  font-family:inherit;font-size:12.5px;font-weight:700;padding:5px 7px;border-radius:8px;text-align:center}
+.inline-ed .sbtn{background:var(--card2);border:1px solid var(--line);color:var(--text);
+  font-family:inherit;font-size:11px;font-weight:700;padding:5px 8px;border-radius:8px;cursor:pointer}
+.var-bar{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.var-btn{background:var(--card2);border:1px solid var(--line);color:var(--muted);
+  font-family:inherit;font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px;cursor:pointer}
+.var-btn.on{background:#12291c;border-color:#2a5a3c;color:var(--accent)}
+.kbju-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;
+  font-size:10.5px;font-weight:700;color:var(--orange);background:rgba(245,158,11,.08);
+  border:1px solid rgba(245,158,11,.22);padding:4px 8px;border-radius:8px}
+.kbju-line span{color:var(--muted);font-weight:600}
+.kbju-line b.p{color:var(--accent)} .kbju-line b.f{color:var(--orange)} .kbju-line b.c{color:var(--blue)}
 
 /* WHOOP Rings, Health Monitor, Calorie Formula & Journal */
 .w-rings{display:flex;justify-content:space-around;align-items:center;background:linear-gradient(180deg,#121820,#0d1218);
@@ -281,7 +306,7 @@ input.log:focus{outline:1px solid var(--accent2)}
   <header>
     <div class="row">
       <h1>FITNESS<span>ONE</span></h1>
-      <span class="badge">WHOOP UI</span>
+      <span class="badge">МАКЕТ v0.3</span>
     </div>
     <div id="modeSw" class="modesw"></div>
     <div class="date" id="hdDate"></div>
@@ -303,101 +328,170 @@ profile:{
 },
 modes:{
  mass:{target:88,kcal:[3050,3250],protein:[175,195],fat:[65,90],carb:'310–400',
-  water:[3.2,3.7],waterMax:4.5,salt:[5,6],
+  water:[3.2,3.7],waterMax:4.5,salt:[5,6],athlete:true,status:'🏆 Мотивированный спортсмен · строгая биохимия',
   lbl:'Набор массы',note:'Профицит +300–500 ккал: бургер после зала, пахта + творожная масса на ночь.'},
+ norm:{target:82.5,kcal:[2750,2850],protein:[155,175],fat:[70,85],carb:'270–310',
+  water:[2.5,3.2],waterMax:4.5,salt:[5,7],athlete:false,status:'🌿 Стандарт (Баланс) · без строгого биохим-контроля',
+  lbl:'Стандарт · Баланс',note:'Поддержание текущего веса без жёстких рамок: чай/кофе и молочка по комфорту, умеренный гарнир вечером допустим, упор на общий баланс калорий и белка.'},
  cut:{target:75,kcal:[2400,2600],protein:[185,205],fat:[65,75],carb:'220–280',
-  water:[3.4,4.0],waterMax:4.5,salt:[4,6],
+  water:[3.4,4.0],waterMax:4.5,salt:[4,6],athlete:true,status:'🏆 Мотивированный спортсмен · строгая биохимия',
   lbl:'Похудение',note:'Дефицит −400–500 ккал при белке 185–205 г: углеводы урезаны вдвое, булочка у бургера убрана, углеводная граница сдвинута на 16:30. Жиры не ниже 65 г (метаболический минимум из анализа). Вода до 4 л для вывода задержанной жидкости, соль 4–6 г, кардио-ходьба допустима 3–4 р/нед (пульс 120–135).'}
 },
-/* ---------- ПИТАНИЕ ---------- */
+/* ---------- ПИТАНИЕ (НАБОР МАССЫ) ---------- */
 meals:[
- {t:'09:30',icon:'🌅',tt:'Ритуал пробуждения',ds:'{{L-Лизин 1000 мг|supp::}} + {{Креатин 5–6 г|supp::}} натощак за 20 мин до еды, запить 300–400 мл воды',warn:0},
+ {t:'09:30',icon:'🌅',tt:'Ритуал пробуждения',kbju:[15,3,0,0],ds:'{{L-Лизин 1000 мг|supp::}} + {{Креатин 5–6 г|supp::}} натощак за 20 мин до еды, запить 300–400 мл воды',warn:0},
  {t:'09:50',icon:'🍳',tt:'Завтрак — углеводная база',
   base:'Обязательная база всех вариантов: 5–6 грецких орехов (~30 г) + 20–25 г несолёных семечек подсолнуха под {{витамины D3+K2|supp::}}',
   variants:[
-   ['А — Яичный','Овсянка/гречневые хлопья 100 г сухих + 3 цельных яйца + 1 крупный банан'],
-   ['Б — Ленивая овсянка на пахте','150 г творожной массы без сахара (или творога 5%) + 50–60 г хлопьев долгой варки, залитых с вечера 200 мл пахты + 1 банан'],
-   ['В — Сладкий сбалансированный','Творожная масса С САХАРОМ (строго 150 г) + 60 г сухих хлопьев. БЕЗ банана и БЕЗ яиц'],
-   ['Г — Силовой (дни тренировок)','«Аэро-Фриттата»: 110 г постного говяжьего фарша + 2 яйца (аэрогриль 180°C, 12–15 мин) + 70–80 г овсяных/гречневых хлопьев'],
-   ['Д — Бутербродный','Белая булочка ~80 г + 60 г нежирного паштета + 5–10 г сливочного масла + 2 варёных яйца + сельдерей/паприка (с маслом: орехи 2–3 шт., семечки 15–20 г)']
+   ['А — Яичный','Овсянка/гречневые хлопья 100 г сухих + 3 цельных яйца + 1 крупный банан',[760,36,28,88]],
+   ['Б — Ленивая овсянка на пахте','150 г творожной массы без сахара (или творога 5%) + 50–60 г хлопьев долгой варки, залитых с вечера 200 мл пахты + 1 банан',[690,38,22,82]],
+   ['В — Сладкий сбалансированный','Творожная масса С САХАРОМ (строго 150 г) + 60 г сухих хлопьев. БЕЗ банана и БЕЗ яиц',[710,32,26,86]],
+   ['Г — Силовой (дни тренировок)','«Аэро-Фриттата»: 110 г постного говяжьего фарша + 2 яйца (аэрогриль 180°C, 12–15 мин) + 70–80 г овсяных/гречневых хлопьев',[740,44,29,72]],
+   ['Д — Бутербродный','Белая булочка ~80 г + 60 г нежирного паштета + 5–10 г сливочного масла + 2 варёных яйца + сельдерей/паприка (с маслом: орехи 2–3 шт., семечки 15–20 г)',[680,33,30,66]]
   ],
   rule:'Чай/кофе — строго на 11:30 (1.5 ч после завтрака), танины не должны блокировать железо. Киви есть только вприкуску.'},
  {t:'13:15',icon:'🥤',tt:'Предтренировочный приём','variants':[
-   ['Основной','Протеин WHEY 1.5–1.7 ложки на воде (~32–35 г белка) + 1 крупный банан'],
-   ['Гейнер','1 порция гейнера на воде (~30–35 г белка, 70–85 г углеводов, до 2–3 г жиров)'],
-   ['Твёрдый А — Экспресс','Банка тунца в с/с (рассол слить) + 1.5 пачки рисовых/гречневых хлебцев (или 2 пауча пюре + банан)'],
-   ['Твёрдый Б','2 паровые котлеты курицы/индейки (~130 г) + 230–270 г картофеля без кожуры или белого риса'],
-   ['Твёрдый В — 1 раз в неделю','100–120 г {{готовых мидий|cook::anc-cook-mussels}} (аэрогриль, БЕЗ масла) + 220–250 г белого риса']
+   ['Основной','Протеин WHEY 1.5–1.7 ложки на воде (~32–35 г белка) + 1 крупный банан',[280,34,3,34]],
+   ['Гейнер','1 порция гейнера на воде (~30–35 г белка, 70–85 г углеводов, до 2–3 г жиров)',[450,32,3,78]],
+   ['Твёрдый А — Экспресс','Банка тунца в с/с (рассол слить) + 1.5 пачки рисовых/гречневых хлебцев (или 2 пауча пюре + банан)',[340,33,2,48]],
+   ['Твёрдый Б','2 паровые котлеты курицы/индейки (~130 г) + 230–270 г картофеля без кожуры или белого риса',[410,34,6,54]],
+   ['Твёрдый В — 1 раз в неделю','100–120 г {{готовых мидий|cook::anc-cook-mussels}} (аэрогриль, БЕЗ масла) + 220–250 г белого риса',[380,30,4,56]]
   ],
   rule:'Жиры и грубая клетчатка исключены — тяжесть в желудке на тренировке недопустима.',warn:1},
  {t:'16:30',icon:'🍔',tt:'«Анаболический бургер» после зала',
+  variants:[
+   ['А — Говяжий бургер (день зала)','Котлета 115–120 г из говяжьего фарша (аэрогриль БЕЗ масла, жир слить) + белая булочка ~85 г + горчица, куркума, перец, пассата, овощи',[620,38,18,74]],
+   ['Б — Вырезка в булочке','Постная свиная вырезка 120 г + белая булочка ~85 г + горчица, томатная пассата и свежие овощи',[580,39,12,74]],
+   ['В — День отдыха (Сердце + Durum)','{{160–180 г говяжьего сердца|cook::anc-lazy3}} (жир слить) + 90–100 г макарон Durum (Al Dente) + свежий сельдерей',[590,36,11,82]]
+  ],
   base:'Котлета 115–120 г (аэрогриль БЕЗ масла, жир слить) или постная свиная вырезка. Отдых: {{160–180 г говяжьего сердца|cook::anc-lazy3}} + 90–100 г макарон Durum. Булочка — строго белая ~80–90 г. Горчица + куркума + чёрный перец + томатная пассата без сахара + свежие овощи. Сыр и майонез ЗАПРЕЩЕНЫ.',
   rule:'С молочкой не сочетать! Чай/кофе только через 1.5 часа (до 18:00–18:30) — танины блокируют железо и цинк.',warn:1},
  {t:'19:00',icon:'🍗',tt:'Перекус — жёсткая граница углеводов',
+  variants:[
+   ['А — Курица + Картофель','160–170 г куриного филе на гриле/пару + 250–280 г картофеля по-деревенски в аэрогриле без масла + овощи',[540,38,6,78]],
+   ['Б — Тунец/Кальмар + Паста Durum','Банка тунца или кальмара (140–150 г) + 90–100 г сухих макарон Durum + паприка и сельдерей',[520,36,5,80]],
+   ['В — Тилапия + Чечевица/Киноа','120–130 г филе тилапии + 90 г красной чечевицы (или стакан киноа/бурого риса) + квашеная капуста',[510,35,6,74]],
+   ['Г — Мидии/Сердце + Рис (1 р/нед)','160–180 г готовых мидий или сердца + порция бурого риса + свежие овощи',[530,34,8,76]]
+  ],
   base:'Белок 35–38 г: куриное филе 160–170 г / банка тунца или кальмара / тилапия 110–130 г / мидии или сердце (1 р/нед). Гарнир на выбор (НЕ смешивать): картофель по-деревенски 250–280 г / макароны Durum 90–100 г сухих / красная чечевица 90 г / киноа или бурый рис 1 стакан. Свежие овощи.',
   rule:'19:00 — ПОСЛЕДНЯЯ точка плотных углеводов. Позже нельзя: скачок инсулина заблокирует ночной гормон роста.',warn:1},
  {t:'21:30',icon:'🐟',tt:'Ужин','variants':[
-   ['А','Морской окунь в аэрогриле (180°C, 15–20 мин, ~160 г)'],
-   ['Б','Тунец в с/с 120–140 г'],
-   ['В','Плотный тофу 140 г'],
-   ['Г','Мидии 150–160 г ({{в рамках недельной порции|cook::anc-cook-mussels}})']
+   ['А — Морской окунь','Морской окунь в аэрогриле (180°C, 15–20 мин, ~160 г) + брокколи + масло + семечки и фисташки',[510,36,34,14]],
+   ['Б — Тунец с/с','Тунец в с/с 120–140 г + брокколи + 1 ст. л. оливкового масла + суперфуды',[480,35,31,14]],
+   ['В — Плотный тофу','Плотный тофу 140 г + брокколи + 1 ст. л. оливкового масла + суперфуды',[500,28,36,16]],
+   ['Г — Мидии','Мидии 150–160 г ({{в рамках недельной порции|cook::anc-cook-mussels}}) + брокколи + масло + суперфуды',[495,33,32,15]]
   ],
   base:' + 150 г брокколи (2–3 мин бланш) + 1 ст. л. оливкового масла + суперфуды: {{тыквенные семечки 15–20 г + фисташки 30–35 г|supp::}}.',
   rule:'Острые соусы исключить. Основной объём воды завершить до 21:00.',warn:0},
  {t:'22:30',icon:'🥛',tt:'Перед сном','variants':[
-   ['А — Основной (22:30)','250–300 мл сквашенной пахты (0.2–1%) + 150 г творожной массы БЕЗ сахара (или творога 5%) + щепотка корицы — сглаживает инсулиновый отклик молочного белка. Увеличение пахты до полного стакана даёт +6 г казеина без лишних жиров.'],
-   ['Б — Казеин (в дороге, нет творога)','250–300 мл пахты (до 1%) + 1.2 ложки мицеллярного казеина, взбить в шейкере.'],
-   ['В — Временный','2 варёных яйца (НЕ жарить) + 200–250 мл пахты 0.2% или кефира 1%']
+   ['А — Основной (22:30)','250–300 мл сквашенной пахты (0.2–1%) + 150 г творожной массы БЕЗ сахара (или творога 5%) + щепотка корицы — сглаживает инсулиновый отклик молочного белка. Увеличение пахты до полного стакана даёт +6 г казеина без лишних жиров.',[340,34,8,16]],
+   ['Б — Казеин (в дороге, нет творога)','250–300 мл пахты (до 1%) + 1.2 ложки мицеллярного казеина, взбить в шейкере.',[290,36,3,14]],
+   ['В — Временный','2 варёных яйца (НЕ жарить) + 200–250 мл пахты 0.2% или кефира 1%',[260,21,12,10]]
   ],
   rule:'Ряженку (2.5–4%) перед сном не использовать.',warn:0},
- {t:'23:45',icon:'🌙',tt:'Ритуал сна',ds:'{{Глицинат магния 300–400 мг|supp::}} за 15 мин до выключения света, через 45+ мин после молочки. Отбой в 00:00.',warn:0}
+ {t:'23:45',icon:'🌙',tt:'Ритуал сна',kbju:[0,0,0,0],ds:'{{Глицинат магния 300–400 мг|supp::}} за 15 мин до выключения света, через 45+ мин после молочки. Отбой в 00:00.',warn:0}
 ],
-/* ---------- ПЛАН ПОХУДЕНИЯ (дефицит 2400–2600) ----------
-   Скелет дня сохранён, правки по принципам самих руководств:
-   белок не режем (185–205 г), жиры не ниже метаболического минимума 65 г,
-   углеводы урезаны вдвое и заканчиваются в 16:30, вода повышена, соль строже. */
+/* ---------- ПЛАН СТАНДАРТ / ПОДДЕРЖАНИЕ (2750–2850 ккал, без строгой биохимии) ---------- */
+normMeals:[
+ {t:'09:30',icon:'🌅',tt:'Утренний старт',kbju:[0,0,0,0],ds:'Стакан тёплой или комнатной воды 250–300 мл после пробуждения. Добавки ({{L-Лизин|supp::}}, {{Креатин|supp::}}) — по желанию, без жёсткой привязки к минутам.',warn:0},
+ {t:'09:50',icon:'🍳',tt:'Сбалансированный завтрак',
+  base:'Чай или кофе с молоком разрешены сразу после завтрака (без ожидания 1.5 ч). Орехи и семечки — горсть по вкусу.',
+  variants:[
+   ['А — Яйца + Овсянка/Тост','3 яйца (омлет или глазунья) + 70 г овсянки или 2 тоста + банан + горсть орехов',[660,31,26,72]],
+   ['Б — Творог с фруктами и мёдом','180 г творога 5% + банан или ягоды (киви можно сочетать сразу) + 50 г гранолы/хлопьев',[590,33,18,74]],
+   ['В — Горячие сэндвичи','2 тоста/булочка + 80 г ветчины из индейки или паштета + ломтик сыра + 2 яйца + овощи',[630,34,27,60]]
+  ],
+  rule:'В стандартном режиме нет запрета на чашку кофе утром или кусочек сыра — главное вписаться в дневной баланс.'},
+ {t:'13:15',icon:'🥗',tt:'Обед / приём перед тренировкой',
+  variants:[
+   ['А — Полноценный обед','150 г курицы/индейки или рыбы + 200 г гарнира (рис, гречка, паста, картофель) + салат с ложкой масла',[560,36,14,68]],
+   ['Б — Лёгкий коктейль + перекус','1–1.5 скупа протеина на молоке или воде + банан + горсть орехов',[380,32,10,40]],
+   ['В — Рыбный экспресс','Банка тунца или запечённая рыба + хлебцы или лаваш + свежие овощи',[410,33,8,48]]
+  ],
+  rule:'Если тренировка через 40 минут — выбери более лёгкий вариант Б; если обычный день — полноценный обед А.'},
+ {t:'16:30',icon:'🍔',tt:'Полдник / приём после тренировки',
+  variants:[
+   ['А — Домашний бургер (сыр допустим)','Котлета из говядины/индейки 120 г + булочка + ломтик сыра + лёгкий соус и овощи',[590,37,22,60]],
+   ['Б — Паста с мясом/морепродуктами','90 г макарон Durum + 130 г курицы, говядины или {{мидий|cook::anc-cook-mussels}} + томатный соус',[550,35,12,74]],
+   ['В — Творожно-фруктовый боул','200 г творога или греческого йогурта + банан + орехи + ложка мёда',[480,32,16,52]]
+  ],
+  rule:'Строгий запрет на молочку и ломтик сыра снят — следим только за общим калоражем.'},
+ {t:'19:00',icon:'🍛',tt:'Вечерний приём с умеренным гарниром',
+  variants:[
+   ['А — Курица/Индейка с гарниром','150 г филе птицы + 180 г запечённого картофеля или риса/гречки + свежий салат',[470,35,10,58]],
+   ['Б — Рыба с киноа или чечевицей','150 г белой/красной рыбы + порция киноа или чечевицы + овощи',[490,34,15,52]],
+   ['В — Быстрый вариант из конструктора','Любой из {{«ленивых» ужинов|cook::}} + кусочек цельнозернового хлеба',[420,31,17,34]]
+  ],
+  rule:'В режиме поддержания умеренная порция сложных углеводов в 19:00–20:00 полностью допустима.'},
+ {t:'21:30',icon:'🐟',tt:'Лёгкий ужин',
+  variants:[
+   ['А — Рыба/Морепродукты + Овощи','150 г рыбы или мидий/кальмара в аэрогриле + салат или брокколи с оливковым маслом + семечки',[390,31,22,14]],
+   ['Б — Омлет с овощами и тофу/сыром','2 яйца + белок + овощи и зелень + немного рассольного сыра или тофу',[360,26,22,12]],
+   ['В — Экспресс-салат с тунцом','Банка тунца в с/с + микс салата, паприка, огурец, оливковое масло и фисташки',[370,32,20,14]]
+  ],
+  rule:'Воду вечером пьём по жажде (небольшими глотками), без жёсткого запрета после 21:00.'},
+ {t:'22:30',icon:'🥛',tt:'Вечерний кисломолочный приём',
+  variants:[
+   ['А — Пахта / Кефир + Творог','200–250 мл пахты или кефира 1–2.5% + 120 г творога с корицей',[260,26,7,14]],
+   ['Б — Стакан кефира или ряженки','250 мл кефира или ряженки (в режиме баланса допустима)',[170,10,7,14]],
+   ['В — Пропустить (если сыт)','Если дневная норма белка и калорий уже закрыта — приём можно пропустить',[0,0,0,0]]
+  ],
+  rule:'Слушай голод: если ужин был плотным, ночной перекус необязателен.'},
+ {t:'23:45',icon:'🌙',tt:'Сон и восстановление',kbju:[0,0,0,0],ds:'Отбой в районе 00:00–00:30, 7.5–9 часов сна. {{Магний|supp::}} — по желанию для глубокого сна.',warn:0}
+],
+/* ---------- ПЛАН ПОХУДЕНИЯ (дефицит 2400–2600) ---------- */
 cutMeals:[
- {t:'09:30',icon:'🌅',tt:'Ритуал пробуждения',ds:'{{L-Лизин 1000 мг|supp::}} + {{Креатин 5–6 г|supp::}} натощак за 20 мин до еды, запить 400 мл воды — в срезе утренний объём увеличен для вывода задержанной жидкости.',warn:0},
+ {t:'09:30',icon:'🌅',tt:'Ритуал пробуждения',kbju:[15,3,0,0],ds:'{{L-Лизин 1000 мг|supp::}} + {{Креатин 5–6 г|supp::}} натощак за 20 мин до еды, запить 400 мл воды — в срезе утренний объём увеличен для вывода задержанной жидкости.',warn:0},
  {t:'09:50',icon:'🍳',tt:'Завтрак — белковый, углеводы урезаны вдвое',
   base:'База: 3–4 грецких ореха (~20 г) + 15 г несолёных семечек под {{витамины D3+K2|supp::}} — жиры не опускаем ниже метаболического минимума (65 г/сут по анализу жиров).',
   variants:[
-   ['А — Яичный','3 цельных яйца + 50 г овсяных/гречневых хлопьев (сухих) + 100 г творога 5%. БЕЗ банана — углеводы вдвое против масс-режима.'],
-   ['Б — Ленивая овсянка на пахте','150 г творожной массы без сахара + 30 г хлопьев долгой варки на пахте 0.2% + щепотка корицы.'],
-   ['В — Силовой (дни тренировок)','«Аэро-Фриттата»: 110 г постного фарша + 2 яйца (аэрогриль, БЕЗ масла) + 40 г хлопьев.'],
-   ['Г — Бутербродный','Половина белой булочки (~40 г) + 60 г нежирного паштета + 2 варёных яйца + сельдерей/паприка.']
+   ['А — Яичный','3 цельных яйца + 50 г овсяных/гречневых хлопьев (сухих) + 100 г творога 5%. БЕЗ банана — углеводы вдвое против масс-режима.',[540,39,26,36]],
+   ['Б — Ленивая овсянка на пахте','150 г творожной массы без сахара + 30 г хлопьев долгой варки на пахте 0.2% + щепотка корицы.',[460,36,18,38]],
+   ['В — Силовой (дни тренировок)','«Аэро-Фриттата»: 110 г постного фарша + 2 яйца (аэрогриль, БЕЗ масла) + 40 г хлопьев.',[520,42,24,32]],
+   ['Г — Бутербродный','Половина белой булочки (~40 г) + 60 г нежирного паштета + 2 варёных яйца + сельдерей/паприка.',[480,32,23,34]]
   ],
   rule:'Чай/кофе — строго на 11:30 (перерыв 1.5 часа: танины блокируют железо). Киви — только вприкуску.'},
  {t:'13:15',icon:'🥤',tt:'Предтрен — облегчённый',
   base:'Быстрый белок без жиров и грубой клетчатки, углеводы половинные: энергия для зала без профицита.',
   variants:[
-   ['Основной','WHEY 1–1.2 ложки на воде (~25 г белка) + ½ банана (~15 г углеводов).'],
-   ['Твёрдый','Банка тунца в с/с (рассол слить) + 2–3 рисовых хлебца.'],
-   ['День отдыха','Приём пропустить: вместо него 300 мл пахты 0.2% или 150 г творога 5%.']
+   ['Основной','WHEY 1–1.2 ложки на воде (~25 г белка) + ½ банана (~15 г углеводов).',[195,26,2,18]],
+   ['Твёрдый','Банка тунца в с/с (рассол слить) + 2–3 рисовых хлебца.',[220,31,2,20]],
+   ['День отдыха','Приём пропустить: вместо него 300 мл пахты 0.2% или 150 г творога 5%.',[160,24,4,8]]
   ],
   rule:'В дни отдыха приём заменяется лёгким белковым перекусом — дефицит важнее.'},
  {t:'16:30',icon:'🍔',tt:'После зала — «бургер без булочки»',
+  variants:[
+   ['А — Котлета + овощи (без булочки)','Котлета 115–120 г (аэрогриль БЕЗ масла, жир слить) + горчица, куркума, перец, томатная пассата + большая порция овощей',[360,34,16,18]],
+   ['Б — Свиная вырезка + овощи','Постная вырезка 130 г на гриле + томатная пассата, зелень, паприка и сельдерей',[330,36,10,16]],
+   ['В — День отдыха (Сердце + овощи)','{{160–180 г говяжьего сердца|cook::anc-lazy3}} (жир слить) + свежий сельдерей и паприка без макарон',[310,32,12,14]]
+  ],
   base:'Котлета 115–120 г (аэрогриль БЕЗ масла, жир слить) или постная свиная вырезка + горчица, куркума, чёрный перец, томатная пассата + много свежих овощей (сельдерей, паприка, салат, лук). Булочка и макароны исключены — гликоген закрывается остатком дневных углеводов.',
   rule:'С молочкой не сочетать, чай/кофе через 1.5 часа. День отдыха: {{160–180 г говяжьего сердца|cook::anc-lazy3}} + овощи, без макарон.',warn:1},
  {t:'19:00',icon:'🥗',tt:'Перекус — белок + овощи, углеводов НЕТ',
+  variants:[
+   ['А — Куриное филе + салат','160–170 г куриного филе на пару/гриле + паприка, огурец, сельдерей',[310,38,6,14]],
+   ['Б — Тунец/Кальмар + квашеная капуста','Банка тунца или кальмара (140–150 г) + промытая квашеная капуста с красным луком и тимьяном',[280,35,5,14]],
+   ['В — Тилапия / Сердце + зелень','120–130 г тилапии или {{говяжьего сердца|cook::anc-lazy3}} + свежие зелёные овощи',[295,34,7,12]]
+  ],
   base:'Белок 35–38 г: куриное филе 160–170 г / банка тунца или кальмара / тилапия 110–130 г / {{говяжье сердце|cook::anc-lazy3}} (1 р/нед). Гарнир заменён свежими овощами: паприка, огурец, сельдерей, квашеная капуста с луком и тимьяном.',
   rule:'16:30 — последняя точка плотных углеводов (граница сдвинута с 19:00 масс-режима). Белок сохранён полностью: в дефиците он защищает мышцы.',warn:1},
  {t:'21:30',icon:'🐟',tt:'Ужин — без изменений, и так безуглеводный',
   variants:[
-   ['А','Морской окунь в аэрогриле (~160 г, 180°C, 15–20 мин).'],
-   ['Б','Тунец в с/с 120–140 г.'],
-   ['В','Плотный тофу 140 г.'],
-   ['Г','Мидии 150–160 г ({{в рамках недельной порции|cook::anc-cook-mussels}}).']
+   ['А — Морской окунь','Морской окунь в аэрогриле (~160 г, 180°C, 15–20 мин) + брокколи + масло + ½ порции суперфудов',[410,34,24,12]],
+   ['Б — Тунец в с/с','Тунец в с/с 120–140 г + брокколи + 1 ст. л. оливкового масла + ½ суперфудов',[385,33,21,12]],
+   ['В — Плотный тофу','Плотный тофу 140 г + брокколи + 1 ст. л. оливкового масла + ½ суперфудов',[400,26,25,14]],
+   ['Г — Мидии','Мидии 150–160 г ({{в рамках недельной порции|cook::anc-cook-mussels}}) + брокколи + масло + ½ суперфудов',[395,31,22,13]]
   ],
   base:' + 150 г брокколи (бланш 2–3 мин) + 1 ст. л. оливкового масла. Суперфуды урезаны вдвое: тыквенные семечки 8–10 г + фисташки 15 г (жиры под контролем).',
   rule:'Острые соусы исключить. Воду завершить до 21:00 — верхняя планка в срезе 4 л.'},
  {t:'22:30',icon:'🥛',tt:'Перед сном — пахта + творожная масса',
   variants:[
-   ['А — Основной (22:30)','250–300 мл пахты 0.2–1% + 150 г творожной массы БЕЗ сахара + щепотка корицы (сглаживает инсулиновый отклик). Казеин не нужен — порция медленного белка уже в твороге.'],
-   ['Б — Казеин (резерв, в дороге)','250–300 мл пахты 0.2% + 1 ложка мицеллярного казеина.'],
-   ['В — Временный','2 варёных яйца (НЕ жарить) + 200 мл пахты 0.2%.']
+   ['А — Основной (22:30)','250–300 мл пахты 0.2–1% + 150 г творожной массы БЕЗ сахара + щепотка корицы (сглаживает инсулиновый отклик). Казеин не нужен — порция медленного белка уже в твороге.',[265,31,5,12]],
+   ['Б — Казеин (резерв, в дороге)','250–300 мл пахты 0.2% + 1 ложка мицеллярного казеина.',[220,30,2,10]],
+   ['В — Временный','2 варёных яйца (НЕ жарить) + 200 мл пахты 0.2%.',[235,20,11,9]]
   ],
   rule:'Ряженку 2.5–4% не использовать — лишние жиры.',warn:0},
- {t:'23:45',icon:'🌙',tt:'Ритуал сна',ds:'{{Глицинат магния 300–400 мг|supp::}} за 15 мин до выключения света, через 45+ мин после молочки. Сон 00:00–09:30: в дефиците недосып поднимает кортизол и съедает мышцы.',warn:0}
+ {t:'23:45',icon:'🌙',tt:'Ритуал сна',kbju:[0,0,0,0],ds:'{{Глицинат магния 300–400 мг|supp::}} за 15 мин до выключения света, через 45+ мин после молочки. Сон 00:00–09:30: в дефиците недосып поднимает кортизол и съедает мышцы.',warn:0}
 ],
 lazyDinners:[
  ['Тунец + Паприка','Банка тунца с/с (130–140 г) + свежий перец соломкой + 1 ст. л. оливкового масла + сушёный чеснок',290,32,15,7],
@@ -635,28 +729,35 @@ const DAYS=['воскресенье','понедельник','вторник','
 const now=new Date();
 $('#hdDate').textContent=`${DAYS[now.getDay()]}, ${now.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`;
 
-/* Режимы: набор массы / похудение */
+/* Режимы: набор массы (mass) / стандарт-баланс (norm) / похудение (cut) */
 let mode=load('mode',null);
+let editWeightOpen=false, editKcalOpen=false, editMealIdx=null;
 function setMode(m){mode=m;store('mode',m);updateModeSw();render()}
 function updateModeSw(){
- $('#modeSw').innerHTML=mode===null?'':`<button class="${mode==='mass'?'on':''}" onclick="setMode('mass')">💪 Набор массы</button>
+ $('#modeSw').innerHTML=mode===null?'':`<button class="${mode==='mass'?'on':''}" onclick="setMode('mass')">💪 Набор</button>
+  <button class="norm ${mode==='norm'?'on':''}" onclick="setMode('norm')">⚖️ Стандарт</button>
   <button class="cut ${mode==='cut'?'on':''}" onclick="setMode('cut')">🔥 Похудение</button>`;
- if(mode)$('#hdDate').textContent=`${DAYS[now.getDay()]}, ${now.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${mode==='cut'?'режим похудения':'набор массы'}`;
+ const mNames={mass:'набор массы',norm:'стандарт · поддержание',cut:'режим похудения'};
+ if(mode)$('#hdDate').textContent=`${DAYS[now.getDay()]}, ${now.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${mNames[mode]||''}`;
 }
 function rOnboard(){
- return `<div style="padding:36px 8px 0;text-align:center">
+ return `<div style="padding:28px 8px 0;text-align:center">
   <div style="font-size:36px">🏋️</div>
-  <h2 style="margin-top:10px;font-size:25px;font-weight:800">FITNESS<span style="color:var(--accent)">ONE</span></h2>
-  <div class="sub" style="margin-top:7px">Всё-в-одном: питание, напитки, тренировки, добавки и дневник. Выбери цель — план подстроится.</div>
+  <h2 style="margin-top:8px;font-size:25px;font-weight:800">FITNESS<span style="color:var(--accent)">ONE</span></h2>
+  <div class="sub" style="margin-top:6px">Всё-в-одном: питание, напитки, тренировки, добавки и дневник. Выбери цель — план подстроится.</div>
  </div>
  <div class="sec-title">С какой цели начнём?</div>
  <div class="card" onclick="setMode('mass')" style="cursor:pointer">
-  <h3>💪 Набор массы <span class="tag green">профицит</span></h3>
-  <div class="sub">82.5 → 88 кг качественной массы. Калории 3050–3250, белок 175–195 г. Шесть приёмов, бургер после зала, пахта + творожная масса на ночь.</div>
+  <h3>💪 Набор массы <span class="tag green">🏆 Мотивированный спортсмен</span></h3>
+  <div class="sub">82.5 → 88 кг качественной массы. Калории 3050–3250, белок 175–195 г. Строгая биохимия, бургер после зала, пахта + творожная масса на ночь.</div>
+ </div>
+ <div class="card" onclick="setMode('norm')" style="cursor:pointer">
+  <h3>⚖️ Стандарт · Баланс <span class="tag blue">🌿 Поддержание веса</span></h3>
+  <div class="sub">Поддержание текущего веса (~82.5 кг) без строгих запретов и таймингов: 2750–2850 ккал, свободный график чая/кофе и гибкие варианты блюд.</div>
  </div>
  <div class="card" onclick="setMode('cut')" style="cursor:pointer">
-  <h3>🔥 Похудение <span class="tag orange">дефицит</span></h3>
-  <div class="sub">82.5 → 75 кг без потери мышц. Калории 2400–2600, белок 185–205 г. Углеводы урезаны, белок сохранён высоким.</div>
+  <h3>🔥 Похудение <span class="tag orange">🏆 Мотивированный спортсмен</span></h3>
+  <div class="sub">82.5 → 75 кг без потери мышц. Калории 2400–2600, белок 185–205 г. Строгая биохимия, углеводы урезаны, защита мышц.</div>
  </div>
  <div class="note">Режим можно переключить в любой момент кнопкой сверху на главном экране.</div>`;
 }
@@ -700,11 +801,72 @@ function toggle(id,el){
  const v=!load(id,false);store(id,v);
  render();
 }
-/* КБЖУ по 8 слотам расписания (ритуал, завтрак, предтрен, бургер, 19:00, ужин, перед сном, магний) */
-const SLOT_MACROS={
- mass:[[0,0,0,0],[740,34,28,88],[310,34,3,36],[620,38,18,75],[560,38,8,82],[480,36,26,14],[340,32,7,18],[0,0,0,0]],
- cut: [[0,0,0,0],[470,36,20,36],[190,26,2,16],[340,36,14,14],[310,38,6,14],[410,34,20,12],[260,30,4,12],[0,0,0,0]]
-};
+function getMeals(m=mode){return m==='cut'?DATA.cutMeals:(m==='norm'?DATA.normMeals:DATA.meals)}
+function getModeKey(m=mode){return m==='cut'?'cm':(m==='norm'?'nm':'m')}
+function getVarIdx(i,m=mode){return load('v_'+m+'_'+i,0)}
+function setVarIdx(i,vi,ev){if(ev)ev.stopPropagation();store('v_'+mode+'_'+i,vi);render()}
+function getMealKbju(meal,i,m=mode){
+ const vi=getVarIdx(i,m);
+ const custom=load('kbju_'+m+'_'+i+'_'+vi,null);
+ if(custom) return custom;
+ if(meal.variants && meal.variants[vi] && meal.variants[vi][2]) return meal.variants[vi][2];
+ return meal.kbju||[0,0,0,0];
+}
+function toggleEditMeal(i,ev){if(ev)ev.stopPropagation();editMealIdx=(editMealIdx===i?null:i);render()}
+function saveMealKbju(i,ev){
+ if(ev)ev.stopPropagation();
+ const vi=getVarIdx(i);
+ const k=parseInt($('#em_k_'+i)?.value)||0, p=parseInt($('#em_p_'+i)?.value)||0,
+       f=parseInt($('#em_f_'+i)?.value)||0, c=parseInt($('#em_c_'+i)?.value)||0;
+ store('kbju_'+mode+'_'+i+'_'+vi,[k,p,f,c]);
+ editMealIdx=null;render();
+}
+function resetMealKbju(i,ev){
+ if(ev)ev.stopPropagation();
+ const vi=getVarIdx(i);
+ localStorage.removeItem('fo_kbju_'+mode+'_'+i+'_'+vi);
+ editMealIdx=null;render();
+}
+/* Управление весом и целевыми калориями с главной страницы */
+function getCurWeight(){return +load('curW',DATA.profile.current)}
+function getTgtWeight(m=mode){return +load('tgtW_'+m,DATA.modes[m].target)}
+function adjWeight(which,delta,ev){
+ if(ev)ev.stopPropagation();
+ if(which==='cur'){const v=Math.max(40,Math.min(200,+(getCurWeight()+delta).toFixed(1)));store('curW',v)}
+ else{const v=Math.max(40,Math.min(200,+(getTgtWeight()+delta).toFixed(1)));store('tgtW_'+mode,v)}
+ render();
+}
+function setWeightVal(which,val){
+ const v=parseFloat(String(val).replace(',','.'));
+ if(!isNaN(v)&&v>=40&&v<=200){
+  if(which==='cur')store('curW',+v.toFixed(1));
+  else store('tgtW_'+mode,+v.toFixed(1));
+  render();
+ }
+}
+function toggleWeightEd(ev){if(ev)ev.stopPropagation();editWeightOpen=!editWeightOpen;render()}
+function toggleKcalEd(ev){if(ev)ev.stopPropagation();editKcalOpen=!editKcalOpen;render()}
+function getGoalMacros(m=mode){
+ const md=DATA.modes[m];
+ const defK=Math.round((md.kcal[0]+md.kcal[1])/2), defP=md.protein[1], defF=md.fat[1], defC=m==='cut'?250:(m==='norm'?290:355);
+ return load('goals_'+m,{k:defK,p:defP,f:defF,c:defC});
+}
+function adjGoalKcal(delta,ev){
+ if(ev)ev.stopPropagation();
+ const g=getGoalMacros(); g.k=Math.max(1200,Math.min(6000,g.k+delta));
+ store('goals_'+mode,g);render();
+}
+function saveGoalMacros(ev){
+ if(ev)ev.stopPropagation();
+ const g=getGoalMacros();
+ const k=parseInt($('#gk_k')?.value)||g.k, p=parseInt($('#gk_p')?.value)||g.p,
+       f=parseInt($('#gk_f')?.value)||g.f, c=parseInt($('#gk_c')?.value)||g.c;
+ store('goals_'+mode,{k,p,f,c});editKcalOpen=false;render();
+}
+function resetGoalMacros(ev){
+ if(ev)ev.stopPropagation();
+ localStorage.removeItem('fo_goals_'+mode);editKcalOpen=false;render();
+}
 /* Интерактивный чекин привычек (WHOOP Journal) */
 function jGet(k,def){return demo?(k==='nuts'?6:false):load('j_'+k,def)}
 function jSet(k,v){
@@ -740,26 +902,40 @@ function renderWater(){const w=$('#wcnt');if(w)w.textContent=waterNow().toFixed(
 /* ---------- ЭКРАНЫ ---------- */
 function rDash(){
  const p=DATA.profile, md=DATA.modes[mode], done=+(load('w'+weekKey(),0)), gymToday=gymTodayInfo();
- const meals=mode==='cut'?DATA.cutMeals:DATA.meals, mk=mode==='cut'?'cm':'m';
+ const meals=getMeals(mode), mk=getModeKey(mode);
  const wCap=md.water[1], wMax=md.waterMax||4.5, wTot=Math.round(wMax/0.25);
  const wOver=waterNow()>wCap, wDanger=waterNow()>wMax;
- const wk=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], todayIdx=(now.getDay()+6)%7;
- const gain=md.target>p.current;
- const prog=gain?Math.min(100,Math.round((p.current-p.start)/(md.target-p.start)*100)):0;
+ const curW=getCurWeight(), tgtW=getTgtWeight(mode);
+ const gain=tgtW>curW, isNorm=mode==='norm';
+ const prog=isNorm?100:(gain?Math.min(100,Math.max(5,Math.round((curW-p.start)/Math.max(0.5,tgtW-p.start)*100))):Math.min(100,Math.max(5,Math.round((88-curW)/Math.max(0.5,88-tgtW)*100))));
 
- /* Подсчёт съеденного КБЖУ и прогресса колец WHOOP */
- const slots=SLOT_MACROS[mode]||SLOT_MACROS.mass;
+ /* Подсчёт съеденного КБЖУ по выбранным вариантам приёмов пищи */
  let eKcal=0,eP=0,eF=0,eC=0,mDone=0;
- meals.forEach((_,i)=>{if(load(mk+i,false)){mDone++;const s=slots[i]||[0,0,0,0];eKcal+=s[0];eP+=s[1];eF+=s[2];eC+=s[3];}});
- const goalKcal=Math.round((md.kcal[0]+md.kcal[1])/2), remKcal=Math.max(0,goalKcal-eKcal);
- const goalP=md.protein[1], goalF=md.fat[1], goalC=mode==='cut'?250:355;
- const nuts=jGet('nuts',2), tanOk=jGet('tan',true), carbOk=jGet('carb',true), scrOk=jGet('scr',true);
+ meals.forEach((m,i)=>{
+  if(load(mk+i,false)){
+   mDone++;
+   const s=getMealKbju(m,i,mode);
+   eKcal+=s[0];eP+=s[1];eF+=s[2];eC+=s[3];
+  }
+ });
+ const gm=getGoalMacros(mode);
+ const goalKcal=gm.k, remKcal=Math.max(0,goalKcal-eKcal), goalP=gm.p, goalF=gm.f, goalC=gm.c;
+ const nuts=jGet('nuts',2), tanOk=isNorm?true:jGet('tan',true), carbOk=isNorm?true:jGet('carb',true), scrOk=jGet('scr',true);
  const m1=!wOver&&!wDanger, m2=saltNow()<=md.salt[1], m3=nuts<=4, m4=tanOk, m5=carbOk;
  const okCnt=[m1,m2,m3,m4,m5].filter(Boolean).length;
  const recPct=demo?42:Math.min(100,Math.round(55+(mDone/8)*25+(okCnt/5)*20));
  const slpPct=scrOk&&!demo?92:68;
  const strVal=(10.5+mDone*0.5).toFixed(1);
- const mealHints=[
+ const mealHints=isNorm?[
+  ['g','✓ Мягкий старт дня · вода по комфорту'],
+  ['g','✓ Чай или кофе разрешены сразу с завтраком'],
+  ['g','✓ Сбалансированный обед без жёстких ограничений'],
+  ['g','✓ Сыр и лёгкие соусы допустимы в рамках калорий'],
+  ['g','✓ Умеренный гарнир вечером разрешён'],
+  ['g','✓ Лёгкий белок и клетчатка · вода по жажде'],
+  ['g','✓ По аппетиту: кефир, ряженка или творог'],
+  ['g','✓ Спокойный сон 7.5–9 часов']
+ ]:[
   ['g','✓ Защита связок и усвоение кальция'],
   ['g','✓ Витамин Е + Селен · танины отложить до 11:30'],
   ['g','✓ Чистая энергия без жиров и клетчатки'],
@@ -769,7 +945,14 @@ function rDash(){
   ['g','✓ Медленный белок + корица против скачка инсулина'],
   ['g','✓ Глубокая фаза сна и разгрузка ЦНС']
  ];
+ const wTitle=isNorm?`Поддержание → цель ${tgtW} кг`:(mode==='cut'?`Сушка → цель ${tgtW} кг`:`Вес → цель ${tgtW} кг`);
+ const wDiff=Math.abs(tgtW-curW).toFixed(1);
+ const wTogo=isNorm?(wDiff==='0.0'?'вес в точке баланса':`отклонение ${tgtW>curW?'+':'−'}${wDiff} кг`):`осталось ${gain?'+':'−'}${wDiff} кг`;
  return `
+ <div class="status-pill ${md.athlete?'ath':'std'}">
+  <span>${md.status}</span>
+  <small>${md.athlete?'строгий контроль':'гибкий режим'}</small>
+ </div>
  ${demoBanner()}
  ${!load('hint1',false)?`<div class="card"><h3>👋 Первый раз здесь?</h3>
   <div class="sub">Синие подчёркнутые фразы — это ссылки: нажми, и приложение сразу откроет нужный рецепт, приём или правило, а карточка подсветится. Флаги на карточках: 🟢 по плану · 🟡 нарекание · 🔴 опасно · 🔵 действие в ответ на нарушение.</div>
@@ -781,7 +964,7 @@ function rDash(){
  </div>
  <div class="mon-grid">
   <div class="mon-tile">
-   <div class="mt-hd"><span>Биохимия дня</span><span>›</span></div>
+   <div class="mt-hd"><span>${isNorm?'Баланс дня':'Биохимия дня'}</span><span>›</span></div>
    <div class="mt-st" style="color:${okCnt===5?'var(--accent)':okCnt>=3?'#fbbf24':'var(--red)'}">
     <span>${okCnt===5?'✓':'⚠'}</span><span>${okCnt===5?'В НОРМЕ':'ВНИМАНИЕ'}</span>
    </div>
@@ -790,34 +973,61 @@ function rDash(){
   <div class="mon-tile">
    <div class="mt-hd"><span>Сон сегодня</span><span>›</span></div>
    <div class="mt-st" style="color:var(--blue)"><span>🌙 ${p.sleep.bed}</span><span style="color:var(--dim)">→</span><span>${p.sleep.wake}</span></div>
-   <div class="mt-sub">Тёплый экран с ${p.sleep.warm} · Магний 23:45</div>
+   <div class="mt-sub">${isNorm?'Комфортный режим сна':'Тёплый экран с '+p.sleep.warm+' · Магний 23:45'}</div>
   </div>
  </div>
- <div class="kcal-card">
-  <div class="kcal-head"><span>Баланс калорий (отмечай приёмы ✓)</span><span>${mDone}/8 приёмов</span></div>
-  <div class="kcal-eq">
-   <div class="k-col"><div class="k-num">${goalKcal}</div><div class="k-sub">Цель</div></div>
+ <div class="kcal-card" id="kcalCard">
+  <div class="kcal-head">
+   <span>Баланс калорий (отмечай приёмы ✓)</span>
+   <button class="edit-chip" onclick="toggleKcalEd(event)">✎ Норма (${mDone}/8)</button>
+  </div>
+  <div class="kcal-eq" onclick="toggleKcalEd(event)" style="cursor:pointer" title="Нажми, чтобы изменить целевые калории и БЖУ">
+   <div class="k-col"><div class="k-num">${goalKcal}</div><div class="k-sub">Цель ккал ✎</div></div>
    <div class="k-op">−</div>
    <div class="k-col"><div class="k-num" style="color:var(--accent)">${eKcal}</div><div class="k-sub">Съедено</div></div>
    <div class="k-op">=</div>
    <div class="k-col"><div class="k-num" style="color:var(--orange)">${remKcal}</div><div class="k-sub">Осталось ккал</div></div>
   </div>
-  <div class="bar"><i style="width:${Math.min(100,Math.round(eKcal/goalKcal*100))}%"></i></div>
+  <div class="bar"><i style="width:${Math.min(100,Math.round(eKcal/Math.max(1,goalKcal)*100))}%"></i></div>
   <div class="m-rings">
-   <div class="m-ring"><div class="mv" style="color:var(--accent)">${eP} / ${goalP}г</div><div class="mk">Белки</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eP/goalP*100))}%;background:var(--accent)"></i></div></div>
-   <div class="m-ring"><div class="mv" style="color:var(--orange)">${eF} / ${goalF}г</div><div class="mk">Жиры (мин 65г)</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eF/goalF*100))}%;background:var(--orange)"></i></div></div>
-   <div class="m-ring"><div class="mv" style="color:var(--blue)">${eC} / ${goalC}г</div><div class="mk">Углеводы</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eC/goalC*100))}%;background:var(--blue)"></i></div></div>
+   <div class="m-ring"><div class="mv" style="color:var(--accent)">${eP} / ${goalP}г</div><div class="mk">Белки</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eP/Math.max(1,goalP)*100))}%;background:var(--accent)"></i></div></div>
+   <div class="m-ring"><div class="mv" style="color:var(--orange)">${eF} / ${goalF}г</div><div class="mk">Жиры (мин 65г)</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eF/Math.max(1,goalF)*100))}%;background:var(--orange)"></i></div></div>
+   <div class="m-ring"><div class="mv" style="color:var(--blue)">${eC} / ${goalC}г</div><div class="mk">Углеводы</div><div class="mbar"><i style="width:${Math.min(100,Math.round(eC/Math.max(1,goalC)*100))}%;background:var(--blue)"></i></div></div>
   </div>
+  ${editKcalOpen?`<div class="inline-ed" onclick="event.stopPropagation()">
+   <div class="ed-row"><span>Целевые калории:</span>
+    <div><button class="sbtn" onclick="adjGoalKcal(-100,event)">−100</button>
+     <input id="gk_k" type="number" value="${goalKcal}">
+     <button class="sbtn" onclick="adjGoalKcal(100,event)">+100</button></div></div>
+   <div class="ed-row"><span>Белки / Жиры / Углеводы (г):</span>
+    <div><input id="gk_p" type="number" value="${goalP}" style="width:52px">
+     <input id="gk_f" type="number" value="${goalF}" style="width:52px">
+     <input id="gk_c" type="number" value="${goalC}" style="width:56px"></div></div>
+   <div class="ed-row"><button class="sbtn" onclick="resetGoalMacros(event)">Сброс по режиму</button>
+    <button class="sbtn" style="background:#12291c;border-color:#2a5a3c;color:var(--accent)" onclick="saveGoalMacros(event)">✓ Сохранить</button></div>
+  </div>`:''}
  </div>
  <div class="hero">
-  <div class="big">
-   <div class="lbl">${gain?'Вес → цель':'Сушка → цель'} ${md.target} кг</div>
-   <div class="num">${p.current} <small>кг</small></div>
-   <div class="togo">осталось ${gain?'+':'−'}${Math.abs(md.target-p.current).toFixed(1)} кг</div>
+  <div class="big" id="weightCard" onclick="toggleWeightEd(event)" style="cursor:pointer" title="Нажми, чтобы изменить текущий и целевой вес">
+   <div class="lbl" style="display:flex;justify-content:space-between;align-items:center">
+    <span>${wTitle}</span><span class="edit-chip">✎ Вес</span>
+   </div>
+   <div class="num">${curW} <small>кг</small></div>
+   <div class="togo">${wTogo}</div>
    <div class="bar"><i style="width:${prog}%"></i></div>
+   ${editWeightOpen?`<div class="inline-ed" onclick="event.stopPropagation()">
+    <div class="ed-row"><span>Текущий (кг):</span>
+     <div><button class="sbtn" onclick="adjWeight('cur',-0.5,event)">−0.5</button>
+      <input id="inpCurW" value="${curW}" onchange="setWeightVal('cur',this.value)">
+      <button class="sbtn" onclick="adjWeight('cur',0.5,event)">+0.5</button></div></div>
+    <div class="ed-row"><span>Целевой (кг):</span>
+     <div><button class="sbtn" onclick="adjWeight('tgt',-0.5,event)">−0.5</button>
+      <input id="inpTgtW" value="${tgtW}" onchange="setWeightVal('tgt',this.value)">
+      <button class="sbtn" onclick="adjWeight('tgt',0.5,event)">+0.5</button></div></div>
+   </div>`:''}
   </div>
   <div class="side">
-   <div class="mini"><div class="lbl">Калории</div><div class="val">${md.kcal[0]}–${md.kcal[1]}<small> ккал</small></div></div>
+   <div class="mini" onclick="toggleKcalEd(event)" style="cursor:pointer"><div class="lbl">Калории ✎</div><div class="val">${md.kcal[0]}–${md.kcal[1]}<small> ккал</small></div></div>
    <div class="mini"><div class="lbl">Сон</div><div class="val">${p.sleep.bed}–${p.sleep.wake}</div></div>
   </div>
  </div>
@@ -840,7 +1050,7 @@ function rDash(){
  </div>
  <div class="card water">
   <span class="glass">🧂</span>
-  <div><span class="cnt" style="color:#e2e8f0">${Math.min(saltNow(),12).toFixed(1)}</span> <small style="color:var(--muted)">/ ${md.salt[0]}–${md.salt[1]} г · норма соли (${mode==='cut'?'строже в срезе':'масс-режим'})</small>
+  <div><span class="cnt" style="color:#e2e8f0">${Math.min(saltNow(),12).toFixed(1)}</span> <small style="color:var(--muted)">/ ${md.salt[0]}–${md.salt[1]} г · норма соли (${mode==='cut'?'строже в срезе':isNorm?'стандарт':'масс-режим'})</small>
    <div class="dots dots-salt">${Array.from({length:12},(_,i)=>{
     const on=i<saltNow(),hot=on&&i>=6;
     return `<i class="${on?'on':''}${hot?' hot':''}${!on&&i>=6?' danger':''}"></i>`}).join('')}</div>
@@ -859,7 +1069,7 @@ function rDash(){
     <button class="j-btn" onclick="jNuts(1)">+</button>
    </div>
   </div>
-  <div class="j-row">
+  ${md.athlete?`<div class="j-row">
    <div><div class="j-tt">🍵 Чай/кофе строго через 1.5 ч после белка?</div><div class="j-ds">Защита усвоения железа и цинка от танинов</div></div>
    <div class="j-btns">
     <button class="j-btn ${!tanOk?'no':''}" onclick="jSet('tan',false)">✕</button>
@@ -872,7 +1082,10 @@ function rDash(){
     <button class="j-btn ${!carbOk?'no':''}" onclick="jSet('carb',false)">✕</button>
     <button class="j-btn ${carbOk?'ok':''}" onclick="jSet('carb',true)">✓</button>
    </div>
-  </div>
+  </div>`:`<div class="j-row">
+   <div><div class="j-tt">🌿 Свободный биохим-режим</div><div class="j-ds">В стандартном режиме нет жёстких рамок по танинам и углеводному окну</div></div>
+   <span class="tag blue">Активен</span>
+  </div>`}
   <div class="j-row">
    <div><div class="j-tt">🌙 Тёплый спектр экрана с 23:15?</div><div class="j-ds">Подготовка ЦНС к глубокой фазе сна в 00:00</div></div>
    <div class="j-btns">
@@ -881,18 +1094,40 @@ function rDash(){
    </div>
   </div>
  </div>
- <div class="sec-title">Расписание дня</div>
+ <div class="sec-title">Расписание дня (выбирай вариант и отмечай ✓)</div>
  <div class="card tl">
-  ${meals.map((m,i)=>`
+  ${meals.map((m,i)=>{
+   const vi=getVarIdx(i,mode), vArr=m.variants||null;
+   const curV=vArr?(vArr[vi]||vArr[0]):null;
+   const kb=getMealKbju(m,i,mode);
+   const hasKb=kb[0]>0||vArr;
+   return `
    <div class="item ${m.warn?'warn':''} ${chk(mk+i)}" onclick="toggle('${mk}${i}',this)">
     <span class="tm">${m.t}</span>
     <div class="bd"><div class="tt">${m.icon} ${m.tt}</div>
-     <div class="ds">${m.ds?tx(m.ds):(m.variants?('Варианты: '+m.variants.length+(m.variants[0][0].length<3?'':' — '+m.variants[0][0])):plain(m.base).slice(0,80)+'…')}</div>
+     ${vArr?`<div class="var-bar" onclick="event.stopPropagation()">
+      ${vArr.map((v,idx)=>`<button class="var-btn ${idx===vi?'on':''}" onclick="setVarIdx(${i},${idx},event)">${v[0].split('—')[0].trim()}</button>`).join('')}
+     </div>
+     <div class="ds"><b>${curV[0]}:</b> ${tx(curV[1])}</div>`
+     :`<div class="ds">${m.ds?tx(m.ds):plain(m.base).slice(0,95)+'…'}</div>`}
+     ${hasKb?`<div class="kbju-line" onclick="event.stopPropagation()">
+      🔥 <b>${kb[0]} ккал</b> <span>·</span> <b class="p">Б ${kb[1]}г</b> <span>·</span> <b class="f">Ж ${kb[2]}г</b> <span>·</span> <b class="c">У ${kb[3]}г</b>
+      <button class="edit-chip" style="margin-left:auto" onclick="toggleEditMeal(${i},event)">✎ КБЖУ</button>
+     </div>`:''}
+     ${editMealIdx===i?`<div class="inline-ed" onclick="event.stopPropagation()">
+      <div class="ed-row"><span>Ккал / Б / Ж / У:</span>
+       <div><input id="em_k_${i}" type="number" value="${kb[0]}" style="width:54px">
+        <input id="em_p_${i}" type="number" value="${kb[1]}" style="width:44px">
+        <input id="em_f_${i}" type="number" value="${kb[2]}" style="width:44px">
+        <input id="em_c_${i}" type="number" value="${kb[3]}" style="width:44px"></div></div>
+      <div class="ed-row"><button class="sbtn" onclick="resetMealKbju(${i},event)">Сброс</button>
+       <button class="sbtn" style="background:#12291c;border-color:#2a5a3c;color:var(--accent)" onclick="saveMealKbju(${i},event)">✓ ОК</button></div>
+     </div>`:''}
      ${mealHints[i]?`<div class="ctx-hint ${mealHints[i][0]}">${mealHints[i][1]}</div>`:''}</div>
     <button class="chk">✓</button>
-   </div>`).join('')}
+   </div>`}).join('')}
  </div>
- <div class="footer">Данные: 10 PDF проекта · Весной — режим похудения · WHOOP UI</div>`;
+ <div class="footer">Данные: 10 PDF проекта · макет v0.3</div>`;
 }
 function gymTodayInfo(){
  const d=now.getDay();
@@ -923,17 +1158,31 @@ function rCook(){
    ${p.ds.map(x=>`<div class="sub" style="margin-top:7px">${tx(x)}</div>`).join('')}</div>`}).join('')}`;
 }
 function rFood(){
- const meals=mode==='cut'?DATA.cutMeals:DATA.meals;
+ const meals=getMeals(mode);
+ const modeNote=mode==='cut'
+  ?`<div class="note" style="margin:0 0 10px">🔥 Режим похудения (🏆 Мотивированный спортсмен): дефицит 2400–2600 ккал. Белок 185–205 г защищает мышцы · углеводы урезаны вдвое и заканчиваются в 16:30 · жиры не ниже 65 г · вода до 4 л · соль 4–6 г.</div>`
+  :(mode==='norm'?`<div class="note" style="margin:0 0 10px">⚖️ Стандарт · Баланс (🌿 Поддержание веса): 2750–2850 ккал без жёстких биохимических ограничений. Чай/кофе утром, ломтик сыра и умеренный гарнир вечером допустимы — главное общий баланс калорий и белка.</div>`:'');
  const views={
- meals:`${mode==='cut'?`<div class="note" style="margin:0 0 10px">🔥 Режим похудения: тот же скелет дня, но дефицит 2400–2600 ккал. Белок 185–205 г защищает мышцы · углеводы урезаны вдвое и заканчиваются в 16:30 · жиры не ниже 65 г (метаболический минимум) · вода до 4 л · соль 4–6 г · кардио-ходьба 3–4 р/нед (пульс 120–135).</div>`:''}<div class="card"><div class="sub" style="margin-top:0">Структура: 6 приёмов + 2 ритуала · подстройка под подъём 09:00–10:00 и зал 14:00–15:00. Нажми на приём — раскроются варианты и правила.</div></div>
-  ${meals.map((m,i)=>`
+ meals:`${modeNote}<div class="card"><div class="sub" style="margin-top:0">Структура: 6 приёмов + 2 ритуала · подстройка под подъём 09:00–10:00 и зал 14:00–15:00. Нажми на приём — раскроются варианты с КБЖУ и правила.</div></div>
+  ${meals.map((m,i)=>{
+   const selV=getVarIdx(i,mode);
+   return `
   <details class="acc" id="meal-${i}"><summary>${m.icon}<span>${m.t} · ${m.tt}</span>${mealChip(m)}<span class="arr">▸</span></summary>
    <div class="body">
     ${m.ds?`<div>${tx(m.ds)}</div>`:''}
     ${m.base?`<div style="margin-top:6px"><b>База:</b> ${tx(m.base)}</div>`:''}
-    ${m.variants?m.variants.map(v=>`<div style="margin-top:8px">▸ <b>${v[0]}</b><br>${tx(v[1])}</div>`).join(''):''}
+    ${m.variants?m.variants.map((v,vi)=>{
+     const kb=v[2]||[0,0,0,0];
+     return `<div style="margin-top:9px;padding:7px 9px;border-radius:10px;background:${vi===selV?'#112218':'var(--card2)'};border:1px solid ${vi===selV?'#2a5a3c':'var(--line)'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+       <b>▸ ${v[0]}</b>
+       <button class="var-btn ${vi===selV?'on':''}" onclick="setVarIdx(${i},${vi},event)">${vi===selV?'✓ Выбран':'Выбрать'}</button>
+      </div>
+      <div style="margin-top:4px">${tx(v[1])}</div>
+      <div style="margin-top:5px;font-size:11px;font-weight:700;color:var(--orange)">🔥 ~${kb[0]} ккал · <span style="color:var(--accent)">Б ${kb[1]}г</span> · <span style="color:var(--orange)">Ж ${kb[2]}г</span> · <span style="color:var(--blue)">У ${kb[3]}г</span></div>
+     </div>`}).join(''):''}
     ${m.rule?`<div class="rule">⚠ <b>Правило:</b> ${tx(m.rule)}</div>`:''}
-   </div></details>`).join('')}`,
+   </div></details>`}).join('')}`,
  prot:`${DATA.protocols.map((p,i)=>{
    const c=demo?(p.tt.includes('компенсации')?chip('blue','🔵 активирован — было нарушение'):chip('yellow','🟡 нарушен')):chip('green','🟢 соблюдён');
    return `<div class="card" id="anc-prot-${i}"><h3>${p.tt}${c}</h3>

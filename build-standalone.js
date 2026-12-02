@@ -15,7 +15,7 @@ out = out.replace(/\n<link rel="apple-touch-icon"[^\n]*>/, '');
 out = out.replace(/\n\/\* PWA: офлайн-кэш[\s\S]*?catch\(e\)\{\}/, '');
 // 3) пометка в заголовке
 out = out.replace(/<title>FITNESS ONE[^<]*<\/title>/,
-  '<title>FITNESS ONE — автономная сборка</title>');
+  '<title>FITNESS ONE — макет v0.3 (автономная сборка)</title>');
 
 if (out.includes('manifest.json') || out.includes('serviceWorker.register')) {
   console.error('ОШИБКА: не удалось вычистить внешние ссылки'); process.exit(1);
